@@ -1,4 +1,5 @@
-// Tạo du-lieu/dia-diem.json từ ../06-du-lieu/dia-diem.csv. File đó chưa có dòng nào thì dùng dia-diem-mau.csv.
+// Tạo du-lieu/dia-diem.json và sql/02-nap-du-lieu.sql từ hai file CSV trong ../06-du-lieu.
+// CSV chưa có dòng nào thì dùng file mẫu cùng tên có đuôi -mau trong thư mục này.
 // Chạy: node cong-cu/tao-du-lieu.mjs          Tự kiểm tra: node cong-cu/tao-du-lieu.mjs --thu
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert';
@@ -63,10 +64,37 @@ if (process.argv.includes('--thu')) {
   console.log('Tự kiểm tra: ĐẠT');
 } else {
   const goc = new URL('../', import.meta.url);
-  let nguon = '../06-du-lieu/dia-diem.csv';
-  let hang = docCsv(readFileSync(new URL(nguon, goc)));
-  if (!hang.length) hang = docCsv(readFileSync(new URL(nguon = 'cong-cu/dia-diem-mau.csv', goc)));
-  const kq = chuyen(hang);
-  writeFileSync(new URL('du-lieu/dia-diem.json', goc), JSON.stringify(kq, null, 2) + '\n');
-  console.log(`Đã ghi ${kq.length} địa điểm từ ${nguon}`);
+  const doc = ten => {
+    let nguon = `../06-du-lieu/${ten}.csv`, hang = docCsv(readFileSync(new URL(nguon, goc)));
+    const laMau = !hang.length;
+    if (laMau) hang = docCsv(readFileSync(new URL(nguon = `cong-cu/${ten}-mau.csv`, goc)));
+    console.log(`${ten}: ${hang.length} dòng từ ${nguon}`);
+    return { hang, laMau };
+  };
+  const diem = chuyen(doc('dia-diem').hang);
+  const donVi = doc('khoa-toa-nha');
+  if (donVi.hang.some(d => !d.ma || !d.ten)) throw new Error('khoa-toa-nha.csv có dòng thiếu mã hoặc tên');
+  // Tạm chọn lọc theo Khoa. Chưa có dòng khoa nào thì dùng hết danh sách.
+  const khoa = donVi.hang.filter(d => d.loai === 'khoa');
+  const dv = khoa.length ? khoa : donVi.hang;
+  const quet = diem.filter(d => ['can-tin', 'hoat-dong'].includes(d.nhom));
+
+  writeFileSync(new URL('du-lieu/dia-diem.json', goc), JSON.stringify(diem, null, 2) + '\n');
+  const q = s => `'${String(s).replaceAll("'", "''")}'`;
+  writeFileSync(new URL('sql/02-nap-du-lieu.sql', goc), `-- File sinh tự động bằng cong-cu/tao-du-lieu.mjs, đừng sửa tay. Chạy sau 01, chạy lại được.
+-- Đơn vị và điểm không còn trong danh sách thì ngừng dùng, không xóa, để giữ lượt đã ghi.
+begin;
+update public.don_vi set chon_duoc = false where chon_duoc;
+insert into public.don_vi (ma, ten, mau) values
+${dv.map(d => `  (${q(d.ma)}, ${q(d.ten)}, ${donVi.laMau})`).join(',\n')}
+on conflict (ma) do update set ten = excluded.ten, mau = excluded.mau, chon_duoc = true;
+
+update public.diem_quet set dang_dung = false where dang_dung;
+${quet.length ? `insert into public.diem_quet (ma, loai, ten, da_xac_minh) values
+${quet.map(d => `  (${q(d.ma)}, ${q(d.nhom === 'can-tin' ? 'quan' : 'check-in')}, ${q(d.ten)}, ${d.daXacMinh})`).join(',\n')}
+on conflict (ma) do update set loai = excluded.loai, ten = excluded.ten, da_xac_minh = excluded.da_xac_minh, dang_dung = true;` : ''}
+commit;
+
+select ma, ten, 'don_vi' as bang from public.don_vi where chon_duoc union all select ma, ten, loai from public.diem_quet where dang_dung order by 3, 1;
+`);
 }

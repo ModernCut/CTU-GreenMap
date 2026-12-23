@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tự kiểm tra phần A - CTU GreenMap</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:680px;padding:16px;color:#17301f}
+h1{font-size:1.3rem}
+fieldset{border:1px solid #cfdcd3;border-radius:8px;margin:0 0 12px}
+button,input{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #7a8f80;box-sizing:border-box}
+button{background:#17663a;color:#fff;border-color:#17663a}button:disabled{opacity:.6}
+input{width:100%;margin:4px 0}
+li.dat{color:#17663a}li.loi{color:#a3231c;font-weight:700}
+#tong{font-weight:700;font-size:1.1rem}
+</style>
+</head>
+<body>
+<h1>Tự kiểm tra phần A: quyền truy cập</h1>
+<p>Trang kỹ thuật cho Chủ dự án. Chạy sau khi đã chạy SQL 01, 02, 03. Mật khẩu gửi thẳng đến Supabase, không lưu lại. Mỗi lần chạy tạo hai tài khoản ẩn danh và một yêu cầu bị từ chối, không làm đổi điểm.</p>
+<form id="form">
+<fieldset><legend>Nhân viên quán 1</legend><input type="email" name="e1" placeholder="Email" required><input type="password" name="m1" placeholder="Mật khẩu" required></fieldset>
+<fieldset><legend>Nhân viên quán 2</legend><input type="email" name="e2" placeholder="Email" required><input type="password" name="m2" placeholder="Mật khẩu" required></fieldset>
+<button>Chạy kiểm tra</button>
+</form>
+<p id="tong" role="status"></p>
+<ol id="ket-qua"></ol>
+<script src="thu-vien/supabase-js-2.121.0/supabase.js"></script>
+<script src="js/cau-hinh.js"></script>
+<script>
+const { url, khoaCongKhai } = CAU_HINH.supabase;
+let so = 0;
+const khach = () => supabase.createClient(url, khoaCongKhai, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'gm-kt-' + so++ } });
+const $ = id => document.getElementById(id);
+let dem;
+function ghi(ten, dat, chiTiet) {
+  dem[dat ? 'dat' : 'hong']++;
+  const li = document.createElement('li');
+  li.className = dat ? 'dat' : 'loi';
+  li.textContent = `${dat ? 'ĐẠT' : 'KHÔNG ĐẠT'}: ${ten}` + (dat ? '' : ` (${JSON.stringify(chiTiet)})`);
+  $('ket-qua').append(li);
+}
+// Chỉ tính là bị chặn khi máy chủ trả lỗi thiếu quyền. Lỗi mạng hay sai tên cột không được tính là ĐẠT.
+const chan = (ten, r) => ghi(ten, r.error?.code === '42501', r.error ?? r.data);
+const maLoi = (ten, r, ma) => ghi(ten, r.data?.ma_loi === ma, r.error ?? r.data);
+const soDong = (ten, r, n) => ghi(ten, !r.error && r.data.length === n, r.error ?? r.data);
+const phai = ({ data, error }, viec) => { if (error) throw new Error(`${viec}: ${error.message}`); return data; };
+
+async function chay(f) {
+  const la = khach(), nv1 = khach(), nv2 = khach(), sv1 = khach(), sv2 = khach();
+  phai(await nv1.auth.signInWithPassword({ email: f.e1.value, password: f.m1.value }), 'Đăng nhập nhân viên quán 1');
+  phai(await nv2.auth.signInWithPassword({ email: f.e2.value, password: f.m2.value }), 'Đăng nhập nhân viên quán 2');
+  const toi = phai(await sv1.auth.signInAnonymously(), 'Tạo sinh viên thử 1').user.id;
+  phai(await sv2.auth.signInAnonymously(), 'Tạo sinh viên thử 2');
+  const quan1 = phai(await nv1.from('phan_quyen').select(), 'Đọc vai trò')[0]?.quan;
+  const quan2 = phai(await nv2.from('phan_quyen').select(), 'Đọc vai trò')[0]?.quan;
+  if (!quan1 || !quan2 || quan1 === quan2) throw new Error('Hai tài khoản phải là nhân viên của hai quán khác nhau. Xem lại bước chạy SQL 03.');
+  const dv = phai(await la.from('don_vi').select().eq('chon_duoc', true), 'Đọc đơn vị')[0].ma;
+
+  // Chưa đăng nhập
+  const tk = await la.from('thong_ke').select();
+  ghi('Chưa đăng nhập đọc thong_ke: được', tk.data?.length > 0, tk.error ?? tk.data);
+  for (const b of ['ho_so', 'phan_quyen', 'luot_tich_diem', 'check_in', 'thu_gom_nhua'])
+    chan(`Chưa đăng nhập đọc ${b}: bị chặn`, await la.from(b).select());
+  chan('Chưa đăng nhập gửi yêu cầu: bị chặn', await la.rpc('gui_yeu_cau', { p_quan: quan1, p_loai: 'binh' }));
+
+  // Sinh viên tự ghi
+  const hs = await sv1.rpc('tao_ho_so', { p_don_vi: dv });
+  ghi('Sinh viên tạo hồ sơ: được', hs.data?.ok, hs.error ?? hs.data);
+  const gio = new Date().toISOString();
+  chan('Sinh viên tự thêm lượt đã xác nhận: bị chặn', await sv1.from('luot_tich_diem').insert({ tai_khoan: toi, quan: quan1, loai: 'binh', trang_thai: 'XAC_NHAN', xu_ly_luc: gio, het_han_luc: gio, ma_doi_chieu: '0000', so_diem: 100, don_vi: dv }));
+  chan('Sinh viên tự cấp quyền quản trị: bị chặn', await sv1.from('phan_quyen').insert({ tai_khoan: toi, vai_tro: 'quan-tri' }));
+  chan('Sinh viên sửa thong_ke: bị chặn', await sv1.from('thong_ke').update({ luot_demo: 999 }).eq('don_vi', dv));
+  chan('Sinh viên tự ghi check-in vào bảng: bị chặn', await sv1.from('check_in').insert({ tai_khoan: toi, diem: quan1, don_vi: dv }));
+  chan('Sinh viên nhập kg nhựa: bị chặn', await sv1.from('thu_gom_nhua').insert({ kg: 1 }));
+  soDong('Sinh viên sửa mức điểm: không đổi được dòng nào', await sv1.from('cau_hinh').update({ diem_moi_luot: 99 }).eq('id', true).select(), 0);
+
+  // Một yêu cầu thật, chờ ở quán 1
+  const yc = await sv1.rpc('gui_yeu_cau', { p_quan: quan1, p_loai: 'binh' });
+  ghi('Sinh viên gửi yêu cầu: được', yc.data?.ok, yc.error ?? yc.data);
+  if (!yc.data?.ok) throw new Error('Không gửi được yêu cầu thử nên dừng.');
+  const id = yc.data.id;
+  const doc = k => k.from('luot_tich_diem').select().eq('id', id);
+  chan('Sinh viên tự sửa điểm của lượt: bị chặn', await sv1.from('luot_tich_diem').update({ so_diem: 100 }).eq('id', id));
+  maLoi('Sinh viên tự xác nhận: bị chặn', await sv1.rpc('xac_nhan_yeu_cau', { p_id: id }), 'KHONG_PHAI_NHAN_VIEN');
+  soDong('Sinh viên đọc lượt của mình: thấy', await doc(sv1), 1);
+  soDong('Sinh viên khác đọc lượt này: không thấy', await doc(sv2), 0);
+  soDong('Nhân viên quán 1 đọc lượt này: thấy', await doc(nv1), 1);
+  soDong('Nhân viên quán 2 đọc lượt này: không thấy', await doc(nv2), 0);
+  maLoi('Nhân viên quán 2 xác nhận lượt quán 1: bị chặn', await nv2.rpc('xac_nhan_yeu_cau', { p_id: id }), 'KHAC_QUAN');
+  maLoi('Nhân viên gửi yêu cầu tích điểm: bị chặn', await nv1.rpc('gui_yeu_cau', { p_quan: quan1, p_loai: 'binh' }), 'KHONG_PHAI_SINH_VIEN');
+  const tc = await nv1.rpc('tu_choi_yeu_cau', { p_id: id });
+  ghi('Nhân viên quán 1 từ chối yêu cầu thử: được', tc.data?.trang_thai === 'TU_CHOI', tc.error ?? tc.data);
+  const cuoi = await doc(sv1);
+  ghi('Sau tất cả, điểm vẫn bằng 0', cuoi.data?.[0]?.so_diem === 0, cuoi.error ?? cuoi.data);
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, nut = f.querySelector('button');
+  nut.disabled = true;
+  dem = { dat: 0, hong: 0 };
+  $('ket-qua').textContent = '';
+  $('tong').textContent = 'Đang chạy...';
+  let dung = '';
+  try { await chay(f.elements); } catch (loi) { dung = ' DỪNG GIỮA CHỪNG: ' + loi.message; }
+  $('tong').textContent = `${new Date().toLocaleString('vi-VN')}: ${dem.dat} ĐẠT, ${dem.hong} KHÔNG ĐẠT.${dung}`;
+  f.reset();
+  nut.disabled = false;
+};
+</script>
+</body>
+</html>
