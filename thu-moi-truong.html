@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Thử môi trường - CTU GreenMap</title>
+<link rel="stylesheet" href="thu-vien/leaflet-1.9.4/leaflet.css">
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:640px;padding:16px;color:#17301f}
+h1{font-size:1.3rem}h2{font-size:1.05rem;margin:24px 0 8px}
+#ban-do{height:260px;border-radius:8px}
+button,input{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #7a8f80;box-sizing:border-box}
+button{background:#17663a;color:#fff;border-color:#17663a}
+input{width:100%;margin-bottom:8px}
+.gia-tri{font-size:2.5rem;font-weight:700;margin:0}
+li.dat{color:#17663a}li.loi{color:#a3231c}
+</style>
+</head>
+<body>
+<h1>Thử môi trường (CT-01)</h1>
+<p>Trang kỹ thuật, không phải trang dành cho sinh viên. Trang tải lúc <b id="tai-luc"></b>.</p>
+<h2>c) Nền bản đồ</h2>
+<div id="ban-do"></div>
+<h2>d) Supabase: ẩn danh, đọc bảng, thời gian thực</h2>
+<button id="thu">Bắt đầu thử</button>
+<p>Giá trị trong bảng thử:</p>
+<p class="gia-tri" id="gia-tri">Chưa đọc</p>
+<h2>e) Đăng nhập tài khoản demo</h2>
+<form id="dang-nhap">
+<input type="email" id="email" placeholder="Email tài khoản demo" autocomplete="username" required>
+<input type="password" id="mat-khau" placeholder="Mật khẩu" autocomplete="current-password" required>
+<button>Thử đăng nhập</button>
+</form>
+<h2>Kết quả</h2>
+<ol id="ket-qua"></ol>
+<script src="thu-vien/leaflet-1.9.4/leaflet.js"></script>
+<script src="thu-vien/supabase-js-2.121.0/supabase.js"></script>
+<script src="js/cau-hinh.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const gio = () => new Date().toLocaleTimeString('vi-VN');
+$('tai-luc').textContent = gio();
+function ghi(dat, chu) {
+  const li = document.createElement('li');
+  li.className = dat ? 'dat' : 'loi';
+  li.textContent = `${gio()} ${dat ? 'ĐẠT' : 'KHÔNG ĐẠT'}: ${chu}`;
+  $('ket-qua').append(li);
+}
+const { banDo: B, supabase: S } = CAU_HINH;
+const nen = L.tileLayer(B.nen, { maxZoom: B.zoomToiDa, attribution: B.ghiNguon })
+  .addTo(L.map('ban-do').setView(B.tam, B.zoom));
+nen.once('tileload', () => ghi(true, 'c) nền OpenStreetMap hiện được'));
+nen.once('tileerror', () => ghi(false, 'c) có ô nền bản đồ không tải được'));
+
+const db = supabase.createClient(S.url, S.khoaCongKhai, { auth: { storageKey: 'gm-thu' } });
+$('thu').onclick = async () => {
+  $('thu').disabled = true;
+  try {
+    let { data: { session } } = await db.auth.getSession();
+    if (!session) {
+      const { data, error } = await db.auth.signInAnonymously();
+      if (error) throw new Error('đăng nhập ẩn danh: ' + error.message);
+      session = data.session;
+    }
+    ghi(session.user.is_anonymous, 'd1) đăng nhập ẩn danh');
+    const { data, error } = await db.from('thu_ket_noi').select().eq('id', 1).single();
+    if (error) throw new Error('đọc bảng thử: ' + error.message);
+    $('gia-tri').textContent = data.gia_tri;
+    ghi(true, 'd2) đọc bảng thử, giá trị ' + data.gia_tri);
+    db.channel('thu').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'thu_ket_noi' }, p => {
+      $('gia-tri').textContent = p.new.gia_tri;
+      ghi(true, 'd3) nhận thay đổi thời gian thực, giá trị mới ' + p.new.gia_tri);
+    }).subscribe((tt, loi) => {
+      if (tt === 'SUBSCRIBED') ghi(true, 'đã mở kết nối thời gian thực, đang chờ thay đổi');
+      else if (tt !== 'CLOSED') ghi(false, `kết nối thời gian thực: ${tt} ${loi?.message ?? ''}`);
+    });
+  } catch (e) { ghi(false, 'd) ' + e.message); $('thu').disabled = false; }
+};
+$('dang-nhap').onsubmit = async e => {
+  e.preventDefault();
+  const rieng = supabase.createClient(S.url, S.khoaCongKhai, { auth: { storageKey: 'gm-thu-demo', persistSession: false } });
+  const { error } = await rieng.auth.signInWithPassword({ email: $('email').value, password: $('mat-khau').value });
+  $('mat-khau').value = '';
+  ghi(!error, 'e) đăng nhập tài khoản demo' + (error ? ': ' + error.message : ', không cần email xác nhận'));
+};
+</script>
+</body>
+</html>
