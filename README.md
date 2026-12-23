@@ -7,7 +7,12 @@ Trang tĩnh, không có bước build. Thư viện chép sẵn trong `thu-vien`:
 - Chạy trên máy: `npx serve .` hoặc `python -m http.server`, rồi mở địa chỉ hiện ra.
 - Đổi địa điểm, đơn vị: điền CSV trong `06-du-lieu` ở folder dự án, chạy `node cong-cu/tao-du-lieu.mjs`, rồi chạy lại `sql/02`. CSV trống thì dùng file `-mau.csv` trong `cong-cu`.
 - Nội dung kiến thức: `du-lieu/kien-thuc.json`. Thẻ không có `noiDung` tự hiện "Nội dung đang được cập nhật".
-- Cơ sở dữ liệu: chạy `sql/01` đến `sql/03` theo thứ tự trong SQL Editor của Supabase. Tự kiểm tra: phần A là trang `kiem-tra.html`, phần B là `sql/04-kiem-tra-phan-b.sql`. File `sql/00` chỉ để thử kết nối.
+- Trang nhân viên quán: `nhan-vien.html`. Link quán dạng `?quan=CT01`, link check-in dạng `?checkin=HD01`.
+- Cơ sở dữ liệu: chạy trong SQL Editor của Supabase theo thứ tự `sql/01`, `02`, `03`, `05`, `06`. File `sql/00` chỉ để thử kết nối.
+- Đặt lại demo: chạy `sql/06` sau mỗi lần tập, bao nhiêu lần cũng được. Mỗi lần nạp CSV mới thì chạy lại `sql/02` rồi `sql/06`.
+- `sql/07` xóa hẳn lượt của mọi tài khoản ẩn danh. Mặc định không dùng.
+- Tự kiểm tra: phần A là trang `kiem-tra.html`, phần B là `sql/04-kiem-tra-phan-b.sql`.
+- Sửa file trong `js` hoặc `css` thì tăng số `?v=` trong `index.html` và `nhan-vien.html`, để điện thoại không dùng bản cũ.
 
 Không đưa khóa secret, khóa service_role, mật khẩu hay email vào kho này.
 

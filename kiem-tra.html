@@ -18,7 +18,7 @@ li.dat{color:#17663a}li.loi{color:#a3231c;font-weight:700}
 </head>
 <body>
 <h1>Tự kiểm tra phần A: quyền truy cập</h1>
-<p>Trang kỹ thuật cho Chủ dự án. Chạy sau khi đã chạy SQL 01, 02, 03. Mật khẩu gửi thẳng đến Supabase, không lưu lại. Mỗi lần chạy tạo hai tài khoản ẩn danh và một yêu cầu bị từ chối, không làm đổi điểm.</p>
+<p>Trang kỹ thuật cho Chủ dự án. Chạy sau khi đã chạy SQL 01, 02, 03, 05. Mật khẩu gửi thẳng đến Supabase, không lưu lại. Mỗi lần chạy tạo hai tài khoản ẩn danh một yêu cầu bị từ chối và một lượt check-in. Điểm không đổi, thống kê tăng 1 lượt check-in.</p>
 <form id="form">
 <fieldset><legend>Nhân viên quán 1</legend><input type="email" name="e1" placeholder="Email" required><input type="password" name="m1" placeholder="Mật khẩu" required></fieldset>
 <fieldset><legend>Nhân viên quán 2</legend><input type="email" name="e2" placeholder="Email" required><input type="password" name="m2" placeholder="Mật khẩu" required></fieldset>
@@ -65,9 +65,20 @@ async function chay(f) {
     chan(`Chưa đăng nhập đọc ${b}: bị chặn`, await la.from(b).select());
   chan('Chưa đăng nhập gửi yêu cầu: bị chặn', await la.rpc('gui_yeu_cau', { p_quan: quan1, p_loai: 'binh' }));
 
+  for (const h of ['xac_nhan_yeu_cau', 'tu_choi_yeu_cau']) chan(`Chưa đăng nhập gọi ${h}: bị chặn`, await la.rpc(h, { p_id: 1 }));
+  const gm = await la.rpc('gio_may_chu');
+  ghi('Chưa đăng nhập lấy giờ máy chủ: được', Date.parse(gm.data) > 0, gm.error ?? gm.data);
+  const ci = phai(await la.from('diem_quet').select().eq('loai', 'check-in').eq('dang_dung', true), 'Đọc điểm check-in')[0]?.ma;
+  if (!ci) throw new Error('Chưa có điểm check-in nào đang dùng.');
+  chan('Chưa đăng nhập check-in: bị chặn', await la.rpc('ghi_check_in', { p_diem: ci }));
+
   // Sinh viên tự ghi
   const hs = await sv1.rpc('tao_ho_so', { p_don_vi: dv });
   ghi('Sinh viên tạo hồ sơ: được', hs.data?.ok, hs.error ?? hs.data);
+  const docHs = x => x.from('ho_so').select().eq('tai_khoan', toi);
+  soDong('Sinh viên đọc hồ sơ của mình: thấy', await docHs(sv1), 1);
+  soDong('Sinh viên khác đọc hồ sơ này: không thấy', await docHs(sv2), 0);
+  soDong('Nhân viên đọc hồ sơ sinh viên: không thấy', await docHs(nv1), 0);
   const gio = new Date().toISOString();
   chan('Sinh viên tự thêm lượt đã xác nhận: bị chặn', await sv1.from('luot_tich_diem').insert({ tai_khoan: toi, quan: quan1, loai: 'binh', trang_thai: 'XAC_NHAN', xu_ly_luc: gio, het_han_luc: gio, ma_doi_chieu: '0000', so_diem: 100, don_vi: dv }));
   chan('Sinh viên tự cấp quyền quản trị: bị chặn', await sv1.from('phan_quyen').insert({ tai_khoan: toi, vai_tro: 'quan-tri' }));
@@ -92,6 +103,16 @@ async function chay(f) {
   maLoi('Nhân viên gửi yêu cầu tích điểm: bị chặn', await nv1.rpc('gui_yeu_cau', { p_quan: quan1, p_loai: 'binh' }), 'KHONG_PHAI_SINH_VIEN');
   const tc = await nv1.rpc('tu_choi_yeu_cau', { p_id: id });
   ghi('Nhân viên quán 1 từ chối yêu cầu thử: được', tc.data?.trang_thai === 'TU_CHOI', tc.error ?? tc.data);
+
+  // Check-in
+  maLoi('Nhân viên check-in: bị chặn', await nv1.rpc('ghi_check_in', { p_diem: ci }), 'KHONG_PHAI_SINH_VIEN');
+  const lan1 = await sv1.rpc('ghi_check_in', { p_diem: ci });
+  ghi('Sinh viên check-in: được', lan1.data?.ok, lan1.error ?? lan1.data);
+  maLoi('Sinh viên check-in lần hai trong ngày: bị chặn', await sv1.rpc('ghi_check_in', { p_diem: ci }), 'DA_CHECK_IN');
+  const docCi = x => x.from('check_in').select().eq('tai_khoan', toi);
+  soDong('Sinh viên đọc check-in của mình: thấy', await docCi(sv1), 1);
+  soDong('Sinh viên khác đọc check-in này: không thấy', await docCi(sv2), 0);
+  soDong('Nhân viên đọc check-in này: không thấy', await docCi(nv1), 0);
   const cuoi = await doc(sv1);
   ghi('Sau tất cả, điểm vẫn bằng 0', cuoi.data?.[0]?.so_diem === 0, cuoi.error ?? cuoi.data);
 }

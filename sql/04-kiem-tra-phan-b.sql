@@ -1,4 +1,4 @@
--- CT-01, việc 3.4, PHẦN B của bộ tự kiểm tra (mục 3.11 của kế hoạch).
+-- PHẦN B của bộ tự kiểm tra (mục 3.11 của kế hoạch). Chạy sau 05.
 -- Dán hết vào SQL Editor rồi bấm Run. Mọi dữ liệu thử nằm trong một khối tự hoàn tác, không để lại gì.
 -- Kết quả đúng: mọi dòng ghi ĐẠT.
 do $kt$
@@ -9,6 +9,7 @@ declare
   sv2 uuid := gen_random_uuid();
   nv uuid := gen_random_uuid();
   nv2 uuid := gen_random_uuid();
+  qt uuid := gen_random_uuid();
   r jsonb;
   v_id bigint;
   v_id2 bigint;
@@ -20,10 +21,11 @@ begin
     kq := kq || jsonb_build_object('phep_thu', 'Cấu hình: 10 điểm, 2 lượt một ngày, cách 120 phút, hạn 5 phút',
       'dat', (c.diem_moi_luot, c.so_luot_ngay, c.cach_nhau_phut, c.han_phut) = (10, 2, 120, 5));
 
-    insert into auth.users (id) values (sv), (sv2), (nv), (nv2);
+    insert into auth.users (id) values (sv), (sv2), (nv), (nv2), (qt);
     insert into public.don_vi (ma, ten) values ('_THU1', 'Thử 1'), ('_THU2', 'Thử 2');
-    insert into public.diem_quet (ma, loai, ten) values ('_Q1', 'quan', 'Quán thử 1'), ('_Q2', 'quan', 'Quán thử 2');
-    insert into public.phan_quyen (tai_khoan, vai_tro, quan) values (nv, 'nhan-vien', '_Q1'), (nv2, 'nhan-vien', '_Q2');
+    insert into public.diem_quet (ma, loai, ten) values ('_Q1', 'quan', 'Quán thử 1'), ('_Q2', 'quan', 'Quán thử 2'),
+      ('_H1', 'check-in', 'Điểm thử 1'), ('_H2', 'check-in', 'Điểm thử 2');
+    insert into public.phan_quyen (tai_khoan, vai_tro, quan) values (nv, 'nhan-vien', '_Q1'), (nv2, 'nhan-vien', '_Q2'), (qt, 'quan-tri', null);
 
     -- Hồ sơ
     perform set_config('request.jwt.claims', jsonb_build_object('sub', sv)::text, true);
@@ -138,6 +140,47 @@ begin
     kq := kq || jsonb_build_object('phep_thu', 'Kg không gắn đơn vị: vào dòng "Chưa phân đơn vị"',
       'dat', (select kg_demo from public.thong_ke where don_vi = '_CHUA') = coalesce(t.kg_demo, 0) + 1);
 
+    -- Check-in
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', sv2)::text, true);
+    r := public.ghi_check_in('_H1');
+    kq := kq || jsonb_build_object('phep_thu', 'Check-in khi chưa có hồ sơ: bị từ chối',
+      'dat', r->>'ma_loi' = 'CHUA_CO_HO_SO', 'chi_tiet', r);
+    r := public.tao_ho_so('_THU2');
+    r := public.ghi_check_in('_H1');
+    kq := kq || jsonb_build_object('phep_thu', 'Check-in: được, thống kê tăng 1, điểm không đổi',
+      'dat', (r->>'ok')::boolean and (select check_in_demo from public.thong_ke where don_vi = '_THU2') = 1
+        and not exists (select 1 from public.luot_tich_diem where tai_khoan = sv2), 'chi_tiet', r);
+    kq := kq || jsonb_build_object('phep_thu', 'Ngày check-in tính theo giờ Việt Nam',
+      'dat', (select ngay from public.check_in where tai_khoan = sv2) = (now() at time zone 'Asia/Ho_Chi_Minh')::date, 'chi_tiet', r);
+    r := public.ghi_check_in('_H1');
+    kq := kq || jsonb_build_object('phep_thu', 'Check-in lại cùng điểm cùng ngày: bị từ chối, thống kê không tăng',
+      'dat', r->>'ma_loi' = 'DA_CHECK_IN' and (select check_in_demo from public.thong_ke where don_vi = '_THU2') = 1, 'chi_tiet', r);
+    r := public.ghi_check_in('_H2');
+    kq := kq || jsonb_build_object('phep_thu', 'Check-in điểm khác cùng ngày: được',
+      'dat', (r->>'ok')::boolean, 'chi_tiet', r);
+    update public.check_in set ngay = ngay - 1 where tai_khoan = sv2;
+    r := public.ghi_check_in('_H1');
+    kq := kq || jsonb_build_object('phep_thu', 'Sang ngày sau, check-in lại điểm cũ: được',
+      'dat', (r->>'ok')::boolean, 'chi_tiet', r);
+    r := public.ghi_check_in('KHONG_CO');
+    kq := kq || jsonb_build_object('phep_thu', 'Check-in điểm không có: bị từ chối',
+      'dat', r->>'ma_loi' = 'DIEM_SAI', 'chi_tiet', r);
+    r := public.ghi_check_in('_Q1');
+    kq := kq || jsonb_build_object('phep_thu', 'Check-in bằng mã quán: bị từ chối',
+      'dat', r->>'ma_loi' = 'DIEM_SAI', 'chi_tiet', r);
+    update public.diem_quet set dang_dung = false where ma = '_H2';
+    r := public.ghi_check_in('_H2');
+    kq := kq || jsonb_build_object('phep_thu', 'Check-in điểm đã ngừng dùng: bị từ chối',
+      'dat', r->>'ma_loi' = 'DIEM_SAI', 'chi_tiet', r);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', nv)::text, true);
+    r := public.ghi_check_in('_H1');
+    kq := kq || jsonb_build_object('phep_thu', 'Nhân viên check-in: bị từ chối',
+      'dat', r->>'ma_loi' = 'KHONG_PHAI_SINH_VIEN', 'chi_tiet', r);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', qt)::text, true);
+    r := public.ghi_check_in('_H1');
+    kq := kq || jsonb_build_object('phep_thu', 'Quản trị check-in: bị từ chối',
+      'dat', r->>'ma_loi' = 'KHONG_PHAI_SINH_VIEN', 'chi_tiet', r);
+
     -- Đối chiếu mọi đơn vị với dữ liệu gốc
     kq := kq || jsonb_build_object('phep_thu', 'Mọi dòng thong_ke khớp với dữ liệu gốc', 'dat', not exists (
       select 1 from public.thong_ke k where
@@ -153,7 +196,7 @@ begin
     end if;
   end;
   kq := kq || jsonb_build_object('phep_thu', 'Đã hoàn tác, không còn dữ liệu thử', 'dat',
-    not exists (select 1 from public.don_vi where ma in ('_THU1', '_THU2')) and not exists (select 1 from auth.users where id in (sv, sv2, nv, nv2)));
+    not exists (select 1 from public.don_vi where ma in ('_THU1', '_THU2')) and not exists (select 1 from auth.users where id in (sv, sv2, nv, nv2, qt)));
   perform set_config('gm.ket_qua', kq::text, false);
 end $kt$;
 
