@@ -1,0 +1,90 @@
+[
+  {
+    "ma": "TN01",
+    "nhom": "tram-nuoc",
+    "ten": "Trạm nước mẫu 1",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0322,
+    "kinhDo": 105.7694,
+    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
+    "gio": "",
+    "daXacMinh": false
+  },
+  {
+    "ma": "TN02",
+    "nhom": "tram-nuoc",
+    "ten": "Trạm nước mẫu 2",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0296,
+    "kinhDo": 105.767,
+    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
+    "gio": "",
+    "daXacMinh": false
+  },
+  {
+    "ma": "TG01",
+    "nhom": "thu-gom",
+    "ten": "Điểm thu gom mẫu 1",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0311,
+    "kinhDo": 105.7716,
+    "noiDung": "Ví dụ: nhận chai nhựa sạch và pin cũ, để riêng từng loại.",
+    "gio": "",
+    "daXacMinh": false
+  },
+  {
+    "ma": "TG02",
+    "nhom": "thu-gom",
+    "ten": "Điểm thu gom mẫu 2",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0285,
+    "kinhDo": 105.769,
+    "noiDung": "Ví dụ: nhận chai nhựa sạch và pin cũ, để riêng từng loại.",
+    "gio": "",
+    "daXacMinh": false
+  },
+  {
+    "ma": "CT01",
+    "nhom": "can-tin",
+    "ten": "Quán mẫu 1",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0303,
+    "kinhDo": 105.7683,
+    "noiDung": "Ví dụ: quán tham gia tích điểm khi khách mang bình hoặc hộp cá nhân.",
+    "gio": "",
+    "daXacMinh": false
+  },
+  {
+    "ma": "CT02",
+    "nhom": "can-tin",
+    "ten": "Quán mẫu 2",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0327,
+    "kinhDo": 105.7708,
+    "noiDung": "Ví dụ: quán tham gia tích điểm khi khách mang bình hoặc hộp cá nhân.",
+    "gio": "",
+    "daXacMinh": false
+  },
+  {
+    "ma": "HD01",
+    "nhom": "hoat-dong",
+    "ten": "Điểm hoạt động mẫu 1",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0338,
+    "kinhDo": 105.7688,
+    "noiDung": "Ví dụ: nơi tổ chức hoạt động, check-in và tuyên truyền sống xanh.",
+    "gio": "",
+    "daXacMinh": false
+  },
+  {
+    "ma": "HD02",
+    "nhom": "hoat-dong",
+    "ten": "Điểm hoạt động mẫu 2",
+    "viTri": "Vị trí mẫu, chưa khảo sát",
+    "viDo": 10.0317,
+    "kinhDo": 105.7672,
+    "noiDung": "Ví dụ: nơi tổ chức hoạt động, check-in và tuyên truyền sống xanh.",
+    "gio": "",
+    "daXacMinh": false
+  }
+]

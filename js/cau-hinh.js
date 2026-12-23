@@ -6,10 +6,26 @@ window.CAU_HINH = {
     khoaCongKhai: 'sb_publishable_hTqPHmxk4TIp5cbotQf-PA_6FHV5Nuq'
   },
   banDo: {
-    tam: [10.0314, 105.7723],
+    tam: [10.0309, 105.7692],
     zoom: 16,
     zoomToiDa: 19,
     nen: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     ghiNguon: '&copy; Những người đóng góp <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  },
+  // Thứ tự này là thứ tự nút lọc. Hình của từng nhóm nằm trong js/app.js (HINH).
+  nhom: [
+    { ma: 'tram-nuoc', ten: 'Trạm nước', mau: '#1565a8' },
+    { ma: 'thu-gom', ten: 'Thu gom nhựa, pin', mau: '#8a4b00' },
+    { ma: 'can-tin', ten: 'Căn tin, quán nước', mau: '#b02a37' },
+    { ma: 'kien-thuc', ten: 'Kiến thức', mau: '#6a3d9a' },
+    { ma: 'hoat-dong', ten: 'Hoạt động, check-in', mau: '#17663a' }
+  ],
+  // Nhóm kiến thức không có trong dia-diem.csv vì là lối vào kho nội dung, không phải nơi có thật.
+  loiVaoKienThuc: {
+    ma: 'KT', nhom: 'kien-thuc', ten: 'Lối vào kho kiến thức',
+    viTri: 'Biểu tượng đặt giữa bản đồ để mở kho kiến thức, không phải một phòng có thật.',
+    viDo: 10.0306, kinhDo: 105.7706,
+    noiDung: 'Phân loại rác, vấn đề môi trường, giải pháp và lối sống xanh.',
+    gio: '', daXacMinh: false
   }
 };

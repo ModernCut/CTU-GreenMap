@@ -1,0 +1,57 @@
+:root { --xanh: #17663a; --chu: #17301f; --mo: #4d6355; --vien: #cfdcd3; --nen: #f4f8f5; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; padding-bottom: 72px; font: 16px/1.5 system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: var(--chu); background: var(--nen); overflow-wrap: break-word; }
+[hidden] { display: none !important; }
+a { color: var(--xanh); }
+:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+h1 { font-size: 1.35rem; line-height: 1.3; margin: 16px 0 10px; }
+h2 { font-size: 1.1rem; line-height: 1.35; margin: 20px 0 8px; }
+
+.dai-demo { margin: 0; padding: 4px 12px; text-align: center; font-size: .875rem; font-weight: 600; background: #ffe9a8; color: #4a3600; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 10px 16px; background: var(--xanh); color: #fff; }
+header span { font-size: .875rem; }
+.ten-trang { color: #fff; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+main { max-width: 1100px; margin: 0 auto; padding: 0 16px 16px; }
+
+nav { position: fixed; inset: auto 0 0; z-index: 1100; display: flex; background: #fff; border-top: 1px solid var(--vien); padding-bottom: env(safe-area-inset-bottom); }
+nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; font-size: .8125rem; color: var(--mo); text-decoration: none; }
+nav a[aria-current] { color: var(--xanh); font-weight: 700; box-shadow: inset 0 3px var(--xanh); }
+nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+
+#loc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+#loc button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px 4px 8px; font: inherit; font-size: .875rem; color: var(--chu); background: #fff; border: 1.5px solid var(--mo); border-radius: 10px; cursor: pointer; }
+#loc button[aria-pressed=false] { color: var(--mo); background: transparent; border-style: dashed; text-decoration: line-through; }
+#loc button[aria-pressed=false] svg { opacity: .4; }
+#loc svg { width: 26px; height: 26px; }
+
+#khung-ban-do { height: 52vh; min-height: 300px; border-radius: 10px; border: 1px solid var(--vien); background: #e3ebe5; z-index: 0; }
+.bieu-tuong { filter: drop-shadow(0 1px 2px #0006); }
+.bieu-tuong svg { display: block; width: 100%; height: 100%; }
+.leaflet-popup-content { font: 15px/1.45 system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+
+.dia-diem h3 { margin: 0; font-size: 1rem; line-height: 1.35; }
+.dia-diem p { margin: 4px 0 0; }
+.nhom { font-size: .875rem; font-weight: 600; }
+.nhan { display: inline-block; margin-top: 4px; padding: 1px 8px; font-size: .8125rem; font-weight: 600; color: #4a3600; background: #fff4d1; border: 1.5px dashed #8a6a00; border-radius: 6px; }
+#danh-sach { list-style: none; margin: 0; padding: 0; }
+#danh-sach > li { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--vien); }
+#danh-sach > li > svg { flex: none; width: 36px; height: 36px; }
+#danh-sach button { margin-top: 6px; padding: 10px 0; font: inherit; color: var(--xanh); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+.bao { padding: 12px 14px; font-weight: 600; background: #fff; border: 1px solid var(--vien); border-radius: 10px; }
+.the { display: block; margin-bottom: 10px; padding: 14px 16px; color: var(--chu); background: #fff; border: 1px solid var(--vien); border-radius: 10px; text-decoration: none; }
+.the:hover { border-color: var(--xanh); }
+.the b { display: block; color: var(--xanh); }
+.the span { font-size: .9375rem; color: var(--mo); }
+.bai { max-width: 68ch; }
+.bai li { margin-bottom: 6px; }
+
+@media (min-width: 800px) {
+  body { padding-bottom: 0; }
+  nav { position: static; justify-content: center; gap: 8px; }
+  nav a { flex: none; flex-direction: row; gap: 8px; padding: 12px 18px; font-size: 1rem; }
+  .hai-cot { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; }
+  .hai-cot h2 { margin-top: 0; }
+  #khung-ban-do { height: 560px; }
+  .luoi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+}

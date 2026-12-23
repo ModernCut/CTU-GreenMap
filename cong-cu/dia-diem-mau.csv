@@ -1,0 +1,9 @@
+ma,nhom,ten,vi_tri_mo_ta,vi_do,kinh_do,noi_dung_tien_ich,gio_hoat_dong,da_xac_minh
+TN01,tram-nuoc,Trạm nước mẫu 1,"Vị trí mẫu, chưa khảo sát",10.0322,105.7694,"Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",,khong
+TN02,tram-nuoc,Trạm nước mẫu 2,"Vị trí mẫu, chưa khảo sát",10.0296,105.7670,"Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",,khong
+TG01,thu-gom,Điểm thu gom mẫu 1,"Vị trí mẫu, chưa khảo sát",10.0311,105.7716,"Ví dụ: nhận chai nhựa sạch và pin cũ, để riêng từng loại.",,khong
+TG02,thu-gom,Điểm thu gom mẫu 2,"Vị trí mẫu, chưa khảo sát",10.0285,105.7690,"Ví dụ: nhận chai nhựa sạch và pin cũ, để riêng từng loại.",,khong
+CT01,can-tin,Quán mẫu 1,"Vị trí mẫu, chưa khảo sát",10.0303,105.7683,"Ví dụ: quán tham gia tích điểm khi khách mang bình hoặc hộp cá nhân.",,khong
+CT02,can-tin,Quán mẫu 2,"Vị trí mẫu, chưa khảo sát",10.0327,105.7708,"Ví dụ: quán tham gia tích điểm khi khách mang bình hoặc hộp cá nhân.",,khong
+HD01,hoat-dong,Điểm hoạt động mẫu 1,"Vị trí mẫu, chưa khảo sát",10.0338,105.7688,"Ví dụ: nơi tổ chức hoạt động, check-in và tuyên truyền sống xanh.",,khong
+HD02,hoat-dong,Điểm hoạt động mẫu 2,"Vị trí mẫu, chưa khảo sát",10.0317,105.7672,"Ví dụ: nơi tổ chức hoạt động, check-in và tuyên truyền sống xanh.",,khong
