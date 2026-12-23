@@ -2,7 +2,45 @@
   {
     "ten": "Phân loại rác",
     "the": [
-      { "ma": "rac-huu-co", "ten": "Rác hữu cơ" },
+      {
+        "ma": "rac-huu-co",
+        "ten": "Rác hữu cơ",
+        "tomTat": "Nhận biết, tách riêng và tận dụng thức ăn thừa, vỏ trái cây.",
+        "noiDung": [
+          { "tieuDe": "Rác hữu cơ là gì", "muc": [
+            "Là phần rác có nguồn gốc từ thực vật, động vật và tự phân hủy được, như thức ăn thừa, rau củ quả.",
+            "Hướng dẫn phân loại rác sinh hoạt của Việt Nam có ba nhóm chính. Thức ăn thừa và phần rau củ quả bỏ đi thuộc nhóm \"chất thải thực phẩm\"."
+          ] },
+          { "tieuDe": "Hay gặp trong trường", "muc": [
+            "Cơm, thức ăn thừa, đồ ăn hết hạn.",
+            "Vỏ, hột và phần bỏ đi của trái cây, rau củ.",
+            "Bã trà, bã cà phê, lá cây, cỏ. Các loại này cũng làm phân bón được, nhưng hướng dẫn phân loại xếp vào nhóm \"chất thải khác\", không phải nhóm thực phẩm."
+          ] },
+          { "tieuDe": "Cách tách", "danhSo": true, "muc": [
+            "Gạt hết thức ăn thừa ra khỏi hộp, ly, túi.",
+            "Để hộp, ly, túi nhựa, ống hút sang một bên. Chai, hộp còn tái chế được thì tráng sạch.",
+            "Cho phần thức ăn, rau quả vào túi hoặc thùng kín để không rò nước và bớt mùi.",
+            "Bỏ đúng thùng nếu nơi đó có thùng riêng."
+          ] },
+          { "tieuDe": "Lỗi thường gặp", "muc": [
+            "Bỏ cả túi nhựa, hộp xốp, ống hút chung với thức ăn thừa.",
+            "Bỏ khăn giấy đã dùng vào nhóm thực phẩm. Hướng dẫn phân loại xếp giấy ăn đã dùng vào nhóm \"chất thải khác\".",
+            "Bỏ lẫn pin cũ. Pin cần để riêng."
+          ] },
+          { "tieuDe": "Dùng làm gì", "muc": [
+            "Làm phân bón hữu cơ hoặc thức ăn chăn nuôi.",
+            "Muốn tự ủ phân: dùng vỏ trái cây, rau củ và trộn với lá khô. Không cho thịt, cá, xương, sữa, dầu mỡ vào đống ủ tại nhà."
+          ] },
+          { "tieuDe": "Nguồn", "muc": [
+            "Phân nhóm rác: hướng dẫn năm 2023 của Bộ Tài nguyên và Môi trường, xem hai link đầu.",
+            "Ủ phân tại nhà: Cơ quan Bảo vệ Môi trường Hoa Kỳ (EPA), trang tiếng Anh."
+          ], "lienKet": [
+            { "chu": "Cổng Thông tin điện tử Chính phủ: hướng dẫn phân loại rác sinh hoạt", "den": "https://xaydungchinhsach.chinhphu.vn/huong-dan-ky-thuat-ve-phan-loai-chat-thai-ran-sinh-hoat-119231107185909363.htm" },
+            { "chu": "UBND xã Thanh Tiên, Nghệ An: danh sách chi tiết từng nhóm", "den": "https://thanhtien.thanhchuong.nghean.gov.vn/thong-tin-tuyen-truyen/huong-dan-phan-loai-rac-thai-sinh-hoat-698702" },
+            { "chu": "EPA: Composting At Home", "den": "https://www.epa.gov/recycle/composting-home" }
+          ] }
+        ]
+      },
       { "ma": "rac-tai-che", "ten": "Rác tái chế" },
       { "ma": "rac-nguy-hai", "ten": "Rác nguy hại" }
     ]
