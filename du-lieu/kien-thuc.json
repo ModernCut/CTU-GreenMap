@@ -29,20 +29,17 @@
           ] },
           { "tieuDe": "Tại quán tham gia", "danhSo": true, "muc": [
             "Đưa bình hoặc hộp cho nhân viên khi gọi món.",
-            "Dùng camera của điện thoại quét mã QR đặt tại quầy.",
+            "Dùng camera của điện thoại quét mã QR đặt tại quầy. Camera hỏng thì nhập mã quán ở màn hình Tích điểm.",
             "Chọn \"Bình nước\" hoặc \"Hộp đựng\" rồi gửi yêu cầu. Màn hình hiện một mã 4 số.",
             "Nhân viên nhìn bình hoặc hộp, so mã 4 số rồi xác nhận.",
             "Điểm chỉ được cộng sau khi quán xác nhận."
           ] },
-          { "tieuDe": "Cách tính điểm trong bản demo", "muc": [
-            "Mỗi lượt được xác nhận là 10 điểm. Đây là mức tạm dùng, có thể thay đổi.",
-            "Mỗi ngày tối đa 2 lượt, hai lượt cách nhau ít nhất 2 giờ.",
-            "Yêu cầu hết hạn sau 5 phút nếu quán chưa xác nhận.",
-            "Đủ 100 điểm, trang báo: Đủ điều kiện quy đổi theo quy định được phê duyệt."
-          ] },
+          { "tieuDe": "Xem điểm và cách tính", "muc": [
+            "Mức điểm, số lượt mỗi ngày và thời hạn của yêu cầu nằm ở màn hình Tích điểm."
+          ], "lienKet": { "chu": "Mở màn hình Tích điểm", "den": "?muc=tich-diem" } },
           { "tieuDe": "Cần biết", "muc": [
-            "Tính năng tích điểm đang được xây dựng, các quán trên bản đồ hiện là quán mẫu.",
-            "Điểm trong bản demo chưa dùng để xét điểm rèn luyện."
+            "Các quán trên bản đồ hiện là quán mẫu.",
+            "Điểm trong bản demo không dùng để xét điểm rèn luyện."
           ] }
         ]
       }

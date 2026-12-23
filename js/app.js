@@ -1,6 +1,4 @@
 const { banDo: BD, nhom: NHOM, loiVaoKienThuc } = window.CAU_HINH;
-const $ = id => document.getElementById(id);
-const thoat = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const docJson = async duong => {
   const r = await fetch(duong);
   if (!r.ok) throw new Error(`${duong}: ${r.status}`);
@@ -109,7 +107,8 @@ async function veKienThuc(maThe) {
     o.innerHTML = `<div class="bai"><p><a href="?muc=kien-thuc">Tất cả chuyên mục</a></p><h1>${thoat(the.ten)}</h1>`
       + (the.noiDung?.map(p => {
         const kieu = p.danhSo ? 'ol' : 'ul';
-        return `<h2>${thoat(p.tieuDe)}</h2><${kieu}>${p.muc.map(m => `<li>${thoat(m)}</li>`).join('')}</${kieu}>`;
+        return `<h2>${thoat(p.tieuDe)}</h2><${kieu}>${p.muc.map(m => `<li>${thoat(m)}</li>`).join('')}</${kieu}>`
+          + (p.lienKet ? `<p><a href="${thoat(p.lienKet.den)}">${thoat(p.lienKet.chu)}</a></p>` : '');
       }).join('') ?? `<p class="bao">${CHUA_XONG}</p>`) + '</div>';
   } else {
     o.innerHTML = '<h1>Kiến thức môi trường</h1>' + khoKienThuc.map(m => `<h2>${thoat(m.ten)}</h2><div class="luoi">`
@@ -122,22 +121,28 @@ async function veKienThuc(maThe) {
 const MUC = ['ban-do', 'tich-diem', 'kien-thuc', 'thong-ke'];
 function hien() {
   const ts = new URLSearchParams(location.search);
-  let muc = ts.get('muc') ?? (ts.has('quan') ? 'tich-diem' : 'ban-do');
+  const quan = ts.get('quan')?.trim(), checkin = ts.get('checkin')?.trim(); // hai dạng link in trong mã QR
+  let muc = quan || checkin ? 'tich-diem' : ts.get('muc');
   if (!MUC.includes(muc)) muc = 'ban-do';
   for (const m of MUC) $(m).hidden = m !== muc;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.search === `?muc=${muc}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
+  if (muc === 'tich-diem') TichDiem.mo(checkin ? { checkin } : quan ? { quan } : {}); else TichDiem.dong();
+  if (muc === 'thong-ke') ThongKe.mo(); else ThongKe.dong();
   if (muc === 'kien-thuc') veKienThuc(ts.get('the'));
   if (muc === 'ban-do') map?.invalidateSize();
+}
+function denTrang(diaChi) {
+  history.pushState(null, '', diaChi);
+  hien();
+  scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="?"]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault();
-  history.pushState(null, '', a.href);
-  hien();
-  scrollTo(0, 0);
+  denTrang(a.href);
 });
 addEventListener('popstate', hien);
 hien();
