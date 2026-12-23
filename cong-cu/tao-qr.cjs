@@ -17,8 +17,8 @@ const MA = [{ file: 'QR_trang-chu', link: GOC, loai: 'Quét để mở sơ đồ
   for (const m of MA) {
     const svg = await QR.toString(m.link, { type: 'svg', errorCorrectionLevel: 'Q', margin: 4 });
     await p.setContent(`<html lang="vi"><style>*{margin:0;box-sizing:border-box}body{width:874px;height:1240px;padding:52px 60px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;font-family:"Segoe UI",sans-serif;color:#17301f;background:#fff}
-      .loai{font-size:42px;font-weight:700;color:#17663a}svg{width:700px;height:700px;display:block}.ten{font-size:42px;line-height:1.25;font-weight:700}.ma{font-size:36px;margin-top:8px}.demo{font-size:32px;font-weight:700;background:#ffe9a8;color:#4a3600;padding:10px 28px;border-radius:12px}.phu{font-size:30px}.link{font-size:24px;color:#4d6355}</style>
-      <p class="loai">${m.loai}</p>${svg}<div><p class="ten">${m.ten}</p>${m.ma ? `<p class="ma">Mã địa điểm: <b>${m.ma}</b></p>` : ''}</div><p class="demo">${m.demo}</p>${m.phu ? `<p class="phu">${m.phu}</p>` : ''}<p class="link">${m.link}</p></html>`);
+      .loai{font-size:42px;font-weight:700;color:#17663a}svg{width:700px;height:700px;display:block}.ten{font-size:42px;line-height:1.25;font-weight:700;text-wrap:balance}.ma{font-size:36px;margin-top:8px}.demo{font-size:32px;font-weight:700;background:#ffe9a8;color:#4a3600;padding:10px 28px;border-radius:12px}.phu{font-size:30px}.link{font-size:24px;color:#4d6355}</style>
+      <p class="loai">${m.loai}</p>${svg}<div><p class="ten">${m.ten.replace(/\(.*\)/, s => `<span style="white-space:nowrap">${s}</span>`)}</p>${m.ma ? `<p class="ma">Mã địa điểm: <b>${m.ma}</b></p>` : ''}</div><p class="demo">${m.demo}</p>${m.phu ? `<p class="phu">${m.phu}</p>` : ''}<p class="link">${m.link}</p></html>`);
     const tran = await p.evaluate(() => document.documentElement.scrollHeight > 1240);
     const file = path.join(ra, m.file + '.png');
     await p.screenshot({ path: file });
