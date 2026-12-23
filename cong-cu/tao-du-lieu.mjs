@@ -86,7 +86,7 @@ if (process.argv.includes('--thu')) {
 begin;
 update public.don_vi set chon_duoc = false where chon_duoc;
 insert into public.don_vi (ma, ten, mau) values
-${dv.map(d => `  (${q(d.ma)}, ${q(d.ten)}, ${donVi.laMau})`).join(',\n')}
+${dv.map(d => `  (${q(d.ma)}, ${q(d.ten)}, ${donVi.laMau || /mẫu/i.test(d.ten)})`).join(',\n')}
 on conflict (ma) do update set ten = excluded.ten, mau = excluded.mau, chon_duoc = true;
 
 update public.diem_quet set dang_dung = false where dang_dung;

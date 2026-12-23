@@ -142,9 +142,11 @@ const TichDiem = (() => {
             : '<form data-viec="check-in" class="khoi"><button class="nut chinh">Check-in tại đây</button></form>') + doiTaiKhoan());
         }
       } else {
-        if (vao && ts.quan) h += `<p>Quán: <b>${thoat(timDiem(ts.quan, 'quan')?.ten ?? ts.quan)}</b></p>`;
+        const q = ts.quan && timDiem(ts.quan, 'quan');
+        if (vao && q) h += `<p>Quán: <b>${thoat(q.ten)}</b></p>`;
         const l = d.luot.find(x => x.id === theoId), tt = l && trangThai(l);
-        h += vao || `<div role="status">${ketQua()}</div>` + (tt === 'CHO' || tt === 'XAC_NHAN' ? '' : guiYeuCau()) + diemSo();
+        // Mã quán sai thì báo ngay, chưa mời tạo tài khoản.
+        h += vao ? (ts.quan && !q ? guiYeuCau() : vao) : `<div role="status">${ketQua()}</div>` + (tt === 'CHO' || tt === 'XAC_NHAN' ? '' : guiYeuCau()) + diemSo();
         h += LUU_Y + (vao ? '' : lichSu()) + luat() + (vao ? '' : doiTaiKhoan());
       }
     }

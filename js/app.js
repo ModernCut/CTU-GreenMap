@@ -1,6 +1,6 @@
 const { banDo: BD, nhom: NHOM, loiVaoKienThuc } = window.CAU_HINH;
 const docJson = async duong => {
-  const r = await fetch(duong);
+  const r = await fetch(duong, { cache: 'no-cache' }); // luôn hỏi lại máy chủ, để điện thoại không giữ nội dung cũ
   if (!r.ok) throw new Error(`${duong}: ${r.status}`);
   return r.json();
 };
@@ -108,7 +108,7 @@ async function veKienThuc(maThe) {
       + (the.noiDung?.map(p => {
         const kieu = p.danhSo ? 'ol' : 'ul';
         return `<h2>${thoat(p.tieuDe)}</h2><${kieu}>${p.muc.map(m => `<li>${thoat(m)}</li>`).join('')}</${kieu}>`
-          + (p.lienKet ? `<p><a href="${thoat(p.lienKet.den)}">${thoat(p.lienKet.chu)}</a></p>` : '');
+          + [p.lienKet ?? []].flat().map(l => `<p><a href="${thoat(l.den)}"${/^https:/.test(l.den) ? ' target="_blank" rel="noopener"' : ''}>${thoat(l.chu)}</a></p>`).join('');
       }).join('') ?? `<p class="bao">${CHUA_XONG}</p>`) + '</div>';
   } else {
     o.innerHTML = '<h1>Kiến thức môi trường</h1>' + khoKienThuc.map(m => `<h2>${thoat(m.ten)}</h2><div class="luoi">`

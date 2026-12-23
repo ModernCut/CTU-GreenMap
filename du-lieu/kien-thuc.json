@@ -38,7 +38,7 @@
             "Mức điểm, số lượt mỗi ngày và thời hạn của yêu cầu nằm ở màn hình Tích điểm."
           ], "lienKet": { "chu": "Mở màn hình Tích điểm", "den": "?muc=tich-diem" } },
           { "tieuDe": "Cần biết", "muc": [
-            "Các quán trên bản đồ hiện là quán mẫu.",
+            "Các quán trên bản đồ chỉ là ví dụ cho bản demo, chưa quán nào xác nhận tham gia.",
             "Điểm trong bản demo không dùng để xét điểm rèn luyện."
           ] }
         ]

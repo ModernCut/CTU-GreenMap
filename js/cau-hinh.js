@@ -8,7 +8,7 @@ window.CAU_HINH = {
   // Đi cùng he_so_co2 trong bảng cau_hinh. Đổi hệ số thì sửa cả câu này.
   giaiThichCo2: 'Hệ số chỉ dựa trên hai loại nhựa HDPE và PET, và là mức giảm so với sản xuất từ nguyên liệu mới.',
   banDo: {
-    tam: [10.0309, 105.7692],
+    tam: [10.0317, 105.7679],
     zoom: 16,
     zoomToiDa: 19,
     nen: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
