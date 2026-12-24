@@ -71,9 +71,11 @@ main > section > h1, #nhan-vien > h1 { margin: -1px 0 20px; padding: 10px 0 18px
 #loc button[aria-pressed=false] svg { opacity: .38; transform: scale(.86); }
 #bao-ban-do { position: relative; margin: 0 -16px; overflow: hidden; }
 #khung-ban-do { height: 440px; background: none; z-index: 0; font-family: var(--phong); }
-#xuong { position: absolute; top: 34px; left: 18px; width: 92px; pointer-events: none; animation: troi 7s ease-in-out infinite alternate; }
-#bao-ban-do:has(.leaflet-popup) #xuong, #thanh-bd:not([hidden]) ~ #xuong, #bao-ban-do:has(#thanh-bd:not([hidden])) #xuong { visibility: hidden; }
-@keyframes troi { to { transform: translate(26px, 5px) rotate(-2deg); } }
+#xuong { overflow: visible; }
+#xuong g { animation: troi 7s ease-in-out infinite alternate; }
+@keyframes troi { to { transform: translate(20px, 5px) rotate(-2deg); } }
+/* Phóng to thì đất bị cắt ở mép khung, nên kẻ khung cho rõ đây là cửa sổ bản đồ */
+#bao-ban-do.phong-to #khung-ban-do::after { content: ''; position: absolute; z-index: 999; inset: 0; border: 2px solid var(--rung); border-width: 2px 0; pointer-events: none; }
 #chu-giai-bd { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 16px 0; font-size: .8125rem; font-weight: 600; line-height: 1.35; }
 #chu-giai-bd svg { flex: none; width: 20px; height: 20px; }
 #trang-tri-bd { margin: 0; padding: 2px 16px 0; font-size: .8125rem; line-height: 1.35; }
@@ -299,7 +301,8 @@ td::before { content: attr(data-nhan); flex: 1 1 45%; font-size: .9375rem; color
   #bao-ban-do { margin: 0; }
   #khung-ban-do { height: 620px; }
   #khung-ban-do:has(.leaflet-popup) .leaflet-control-zoom { display: block; }
-  #xuong { top: 90px; left: 8px; width: 150px; }
+  #bao-ban-do.phong-to #khung-ban-do { border-radius: 14px; }
+  #bao-ban-do.phong-to #khung-ban-do::after { border-width: 2px; border-radius: 14px; }
   #goi-y-bd { display: none; }
   #thanh-bd { right: auto; max-width: 420px; }
   .hai-cot > div:last-child { max-height: 652px; overflow-y: auto; margin: 0; padding: 0 20px 12px; border-radius: 14px; scrollbar-width: thin; }

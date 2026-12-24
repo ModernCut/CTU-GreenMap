@@ -23,6 +23,7 @@ function bieuTuong(nhom, daXacMinh = true) {
 /* Bản đồ và danh sách. Hai danh sách tra riêng: diem (dia-diem.json) và V.noi (ban-do.json).
    Không gộp theo mã, vì KT vừa là Trường Kinh tế vừa là lối vào kho kiến thức. */
 let diem = [], map = null, V = null;
+let khungNha = null; // khung nhìn ở mức toàn khu
 let soDo = null, tuyen = null, rongCu = 0; // mã nơi đang mở sơ đồ; đường đang vẽ; bề rộng khung lần canh gần nhất
 let ghimDiem = new Map(), ghimNoi = new Map(), dangHien = [], lopPhu, khungTruong;
 const tat = new Set();
@@ -81,10 +82,13 @@ function taoGhim(o, html, the, { ten = '', lop = '', xa, gan, muc = 1, batBuoc =
 }
 
 function taoBanDo() {
-  map = L.map('khung-ban-do', { zoomSnap: .05, zoomDelta: .75, renderer: L.svg({ padding: .6 }), maxZoom: BD.zoomToiDa, zoomControl: false });
+  map = L.map('khung-ban-do', { zoomSnap: .05, zoomDelta: .75, renderer: L.svg({ padding: .6 }), maxZoom: BD.zoomToiDa, zoomControl: false, maxBoundsViscosity: .9 });
   L.control.zoom({ position: 'bottomright', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(map);
   map.attributionControl.setPrefix(false).setPosition('bottomleft').addAttribution(BD.ghiNguon);
   const to = (c, mau, them) => L.polygon(c, { stroke: false, fillColor: mau, fillOpacity: 1, interactive: false, ...them }).addTo(map);
+  // Chiếc xuồng là một phần của bản vẽ: đi theo bản đồ, nằm dưới lớp đất nên không đè lên nhà hay tên
+  const o = L.polygon(V.ranh).getBounds(), tai = (x, y) => [o.getNorth() - y * (o.getNorth() - o.getSouth()), o.getWest() + x * (o.getEast() - o.getWest())];
+  L.svgOverlay($('xuong'), [tai(.03, .08), tai(.3, .23)], { pane: 'tilePane' }).addTo(map);
   const theo = (...l) => V.lop.filter(x => l.includes(x.l));
   to(V.ranh.map(p => [p[0] - .00022, p[1] + .00006]), '#4f9fb8');
   to(V.ranh.map(p => [p[0] - .00012, p[1] + .00003]), '#c79a5b');
@@ -119,13 +123,18 @@ function taoBanDo() {
   map.on('zoomend', () => {
     const k = 2 ** (map.getZoom() - 17.5);
     for (const [p, w, them] of duong) p.setStyle({ weight: Math.max(1.4, w * k) + them * Math.min(1, k) });
+    $('bao-ban-do').classList.toggle('phong-to', map.getZoom() > map.getMinZoom() + .01);
     xepCho();
   });
-  // Màn hình hẹp, đang ở mức toàn khu: mở thẻ làm bản đồ trượt đi, nên đóng thẻ thì canh lại toàn khu.
+  // Mở thẻ thì bản đồ tự trượt cho đủ thẻ: thả giới hạn kéo trong lúc trượt rồi khóa lại ở chỗ mới.
+  let hen;
+  map.on('autopanstart', () => { map.setMaxBounds(null); clearTimeout(hen); hen = setTimeout(khoaKeo, 350); });
+  // Đang ở mức toàn khu mà đóng thẻ thì canh lại toàn khu. Đang phóng to thì chỉ khóa lại giới hạn kéo.
   // Chờ hết lượt bấm, vì bấm sang nơi khác, mở sơ đồ hay chỉ đường cũng đóng thẻ cũ trước.
   map.on('popupclose', () => setTimeout(() => {
     const conThe = [...ghimDiem.values(), ...ghimNoi.values()].some(g => g.isPopupOpen());
-    if (!conThe && !soDo && !tuyen && map.getZoom() <= map.getMinZoom() + .01 && !matchMedia('(min-width: 800px)').matches) canhTruong();
+    if (conThe || soDo || tuyen) return;
+    if (map.getZoom() <= map.getMinZoom() + .01) canhTruong(); else khoaKeo();
   }, 300)); // bản đồ còn trượt 0,25 giây sau khi mở thẻ, canh lúc đó sẽ bị kéo lệch
   $('chu-giai-bd').insertAdjacentHTML('afterbegin', bieuTuong('tram-nuoc', false) + bieuTuong('thu-gom', false));
   // Trang có thể mở ở mục khác, lúc đó khung rộng 0. Canh khi khung hiện ra và mỗi khi đổi bề rộng.
@@ -134,16 +143,22 @@ function taoBanDo() {
     if (!rong || rong === rongCu) return;
     rongCu = rong;
     map.invalidateSize({ animate: false });
-    map.setMinZoom(0).setMaxBounds(null);
+    map.setMaxBounds(null).setMinZoom(0);
     const z = map.getBoundsZoom(khungTruong, false, L.point(28, 28));
     map.setMinZoom(z);
-    (tuyen ? canhTuyen : soDo ? canhSoDo : canhTruong)();
-    map.setMaxBounds(khungTruong.pad(1));
+    canhTruong();
+    if (tuyen) canhTuyen(); else if (soDo) canhSoDo();
     xepCho(); // lần đầu, biểu tượng chỉ có mặt sau zoomend
   }).observe($('khung-ban-do'));
   document.fonts.addEventListener('loadingdone', xepCho); // phông về sau thì bề rộng tên đổi
 }
-const canhTruong = () => map.fitBounds(khungTruong, { paddingTopLeft: [3, 14], paddingBottomRight: [25, 14], animate: false }) /* lề phải chừa cho nhãn Cổng A */;
+// Chỉ kéo được trong phần nhìn thấy ở mức toàn khu, cộng khung nhìn mà trang vừa tự canh. Kéo quá thì bản đồ tự về.
+const khoaKeo = () => { khungNha ??= map.getBounds(); map.setMaxBounds(map.getBounds().extend(khungNha)); };
+const canh = (vung, chon) => { map.setMaxBounds(null).fitBounds(vung, { animate: false, ...chon }); khoaKeo(); };
+const canhTruong = () => {
+  khungNha = null;
+  canh(khungTruong, { paddingTopLeft: [3, 14], paddingBottomRight: [25, 14] }); // lề phải chừa cho nhãn Cổng A
+};
 
 function hienGhim() {
   dangHien = [];
@@ -267,7 +282,7 @@ function canhSoDo() {
   const n = noiCua(soDo), k = n.coToa ? L.latLngBounds([]) : L.latLng(n.viDo, n.kinhDo).toBounds(120);
   for (const x of V.lop) if (x.u === soDo) k.extend(L.polygon(x.c).getBounds());
   for (const d of tramCua(soDo)) k.extend([d.viDo, d.kinhDo]);
-  map.fitBounds(k, { paddingTopLeft: [44, $('thanh-bd').offsetHeight + 40], paddingBottomRight: [44, 52], maxZoom: 19.5, animate: false });
+  canh(k, { paddingTopLeft: [44, $('thanh-bd').offsetHeight + 40], paddingBottomRight: [44, 52], maxZoom: 19.5 });
 }
 function datThanh(html) {
   $('thanh-bd').innerHTML = html;
@@ -337,7 +352,7 @@ function chiDuong(ma, cong) {
 }
 const ghimToaDo = ma => { const n = noiCua(ma); return [n.viDo, n.kinhDo]; };
 // Lề phải chừa nút phóng to, lề dưới chừa dòng ghi nguồn và nhãn cổng
-const canhTuyen = () => map.fitBounds(L.latLngBounds([...tuyen.qua, tuyen.dich, ghimToaDo(tuyen.ma)]), { paddingTopLeft: [40, $('thanh-bd').offsetHeight + 46], paddingBottomRight: [70, Math.max(56, map.attributionControl.getContainer().offsetHeight + 40)], maxZoom: 18.5, animate: false });
+const canhTuyen = () => canh(L.latLngBounds([...tuyen.qua, tuyen.dich, ghimToaDo(tuyen.ma)]), { paddingTopLeft: [40, $('thanh-bd').offsetHeight + 46], paddingBottomRight: [70, Math.max(56, map.attributionControl.getContainer().offsetHeight + 40)], maxZoom: 18.5 });
 
 async function moBanDo() {
   $('loc').innerHTML = NHOM.map(n => `<button type="button" aria-pressed="true" data-nhom="${n.ma}">${bieuTuong(n.ma)}${n.ten}</button>`).join('');
