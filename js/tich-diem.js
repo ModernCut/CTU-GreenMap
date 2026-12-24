@@ -54,6 +54,8 @@ const TichDiem = (() => {
       <li>Yêu cầu hết hạn sau <b>${c.han_phut} phút</b> nếu quán chưa xác nhận.</li></ul>
       <p><a href="?muc=kien-thuc&the=mang-binh-hop">Xem cách mang bình, hộp cá nhân</a></p>`;
   }
+  const baoDemo = () => (window.CAU_HINH.tuThuDemo
+    ? `<p class="bao-demo">Bản demo: ngoài buổi trình bày không có nhân viên trực, nên yêu cầu sẽ tự hết hạn sau ${d.cauHinh.han_phut} phút và điểm không đổi.</p>` : '');
   const LUU_Y = '<p class="luu-y">Điểm trong bản demo này không dùng để xét điểm rèn luyện.</p>';
 
   function vaoTaiKhoan() {
@@ -63,7 +65,7 @@ const TichDiem = (() => {
       <button type="button" class="nut chinh" data-nut="huy">Hủy, giữ tài khoản này</button>
       <button type="button" class="nut" data-nut="dong-y">Vẫn đăng nhập tài khoản demo</button></div>`;
     if (!d.phien) return `<div class="khoi"><p>Bấm "Bắt đầu" để có một tài khoản tạm trên trình duyệt này. Không cần họ tên, email hay mã số sinh viên.</p>
-      <form data-viec="bat-dau"><button class="nut chinh">Bắt đầu</button></form>
+      ${ts.checkin ? '' : baoDemo()}<form data-viec="bat-dau"><button class="nut chinh">Bắt đầu</button></form>
       <button type="button" class="nut-chu" data-nut="dang-nhap">Đăng nhập tài khoản demo</button></div>`;
     if (['nhan-vien', 'quan-tri'].includes(d.vaiTro?.vai_tro)) return `<div class="khoi"><p>Đây là tài khoản nhân viên hoặc quản trị, không tích điểm và không check-in.</p>
       <p><a href="nhan-vien.html">Mở trang nhân viên</a></p><form data-viec="dang-xuat"><button class="nut">Đăng xuất</button></form></div>`;
@@ -84,14 +86,14 @@ const TichDiem = (() => {
       <button class="nut chinh">Mở quán</button></form>`;
   }
 
-  function guiYeuCau() {
+  function guiYeuCau(vuaHetHan) {
     if (!ts.quan) return nhapMa();
     const q = timDiem(ts.quan, 'quan');
     if (!q) return nhapMa(`<p class="loi" role="alert">Không tìm thấy quán có mã "${thoat(ts.quan)}".</p>`);
     return `<form data-viec="gui" class="khoi bieu-mau"><h2>${thoat(q.ten)}${nhanMau(q)}</h2>
       <fieldset><legend>Bạn mang gì đến quán?</legend><div class="chon">
       ${Object.entries(LOAI).map(([ma, ten]) => `<label><input type="radio" name="loai" value="${ma}" required><span>${ten}</span></label>`).join('')}</div></fieldset>
-      <button class="nut chinh">Gửi yêu cầu cho quán</button></form>
+      ${vuaHetHan ? '' : baoDemo()}<button class="nut chinh">Gửi yêu cầu cho quán</button></form>
       <p><a href="?muc=tich-diem">Nhập mã quán khác</a></p>`;
   }
 
@@ -101,9 +103,12 @@ const TichDiem = (() => {
     const tt = trangThai(l);
     if (tt === 'XAC_NHAN') return `<div class="khoi duoc"><h2>${thoat(tenDiem(l.quan))} đã xác nhận</h2><p class="so-lon">+${l.so_diem} điểm</p></div>`;
     if (tt === 'TU_CHOI') return `<div class="khoi canh-bao"><h2>${thoat(tenDiem(l.quan))} đã từ chối yêu cầu</h2><p>Điểm không đổi. Hỏi lại nhân viên rồi gửi yêu cầu mới.</p></div>`;
-    if (tt === 'HET_HAN') return `<div class="khoi canh-bao"><h2>Hết hạn</h2><p>Quán chưa xác nhận kịp. Điểm không đổi, bạn gửi lại được ngay.</p></div>`;
+    if (tt === 'HET_HAN') return `<div class="khoi canh-bao"><h2>Hết hạn</h2>${window.CAU_HINH.tuThuDemo
+      ? `<p>Chưa có ai xác nhận nên yêu cầu đã tự đóng. Điểm không đổi.</p><p class="bao-demo">Bản demo: ngoài buổi trình bày không có nhân viên trực. Bạn gửi lại thì yêu cầu cũng sẽ tự hết hạn sau ${d.cauHinh.han_phut} phút.</p>
+        <p>Phần khác vẫn dùng được: <a href="?muc=ban-do">Bản đồ</a>, <a href="?muc=kien-thuc">Kiến thức</a>, <a href="?muc=thong-ke">Thống kê</a>.</p>`
+      : '<p>Quán chưa xác nhận kịp. Điểm không đổi, bạn gửi lại được ngay.</p>'}</div>`;
     return `<div class="khoi cho"><h2>Đưa mã này cho nhân viên ${thoat(tenDiem(l.quan))}</h2><p class="ma-so">${l.ma_doi_chieu}</p>
-      <p>${LOAI[l.loai]}. Còn lại <b class="dem" data-dem></b></p><p>Giữ màn hình này mở. Kết quả tự hiện khi quán xác nhận.</p></div>`;
+      <p>${LOAI[l.loai]}. Còn lại <b class="dem" data-dem></b></p><p>Giữ màn hình này mở. Kết quả tự hiện khi quán xác nhận.</p>${baoDemo()}</div>`;
   }
 
   function diemSo() {
@@ -146,7 +151,7 @@ const TichDiem = (() => {
         if (vao && q) h += `<p>Quán: <b>${thoat(q.ten)}</b></p>`;
         const l = d.luot.find(x => x.id === theoId), tt = l && trangThai(l);
         // Mã quán sai thì báo ngay, chưa mời tạo tài khoản.
-        h += vao ? (ts.quan && !q ? guiYeuCau() : vao) : `<div role="status">${ketQua()}</div>` + (tt === 'CHO' || tt === 'XAC_NHAN' ? '' : guiYeuCau()) + diemSo();
+        h += vao ? (ts.quan && !q ? guiYeuCau() : vao) : `<div role="status">${ketQua()}</div>` + (tt === 'CHO' || tt === 'XAC_NHAN' ? '' : guiYeuCau(tt === 'HET_HAN')) + diemSo();
         h += LUU_Y + (vao ? '' : lichSu()) + luat() + (vao ? '' : doiTaiKhoan());
       }
     }

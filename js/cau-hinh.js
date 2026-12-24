@@ -5,6 +5,8 @@ window.CAU_HINH = {
     url: 'https://qjmqemlomlomqwupwnox.supabase.co',
     khoaCongKhai: 'sb_publishable_hTqPHmxk4TIp5cbotQf-PA_6FHV5Nuq'
   },
+  // true: báo rõ không có nhân viên trực và hiện lối "Thử check-in". Triển khai thật thì đổi thành false.
+  tuThuDemo: true,
   // Đi cùng he_so_co2 trong bảng cau_hinh. Đổi hệ số thì sửa cả câu này.
   giaiThichCo2: 'Hệ số chỉ dựa trên hai loại nhựa HDPE và PET, và là mức giảm so với sản xuất từ nguyên liệu mới.',
   banDo: {

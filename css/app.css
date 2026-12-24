@@ -139,3 +139,7 @@ td::before { content: attr(data-nhan); margin-right: auto; font-size: .9375rem; 
   td span { white-space: nowrap; }
   td .chua { white-space: normal; }
 }
+
+/* Bản demo: thông báo không có nhân viên trực, lối check-in thử */
+.bao-demo { padding: 10px 12px; font-size: .9375rem; color: #0b4a5a; background: #e2f3f6; border-radius: 8px; }
+.dia-diem .thu { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; font-weight: 600; color: var(--xanh); border: 1.5px solid var(--xanh); border-radius: 10px; }

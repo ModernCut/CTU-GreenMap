@@ -29,6 +29,7 @@ function htmlDiem(d) {
   return `<div class="dia-diem"><h3>${thoat(d.ten)}</h3>
     <div class="nhom">${thoat(NHOM.find(n => n.ma === d.nhom).ten)}</div>
     ${d.daXacMinh ? '' : '<div class="nhan">Vị trí minh họa</div>'}
+    ${d.nhom === 'hoat-dong' && window.CAU_HINH.tuThuDemo ? `<p><a class="thu" href="?checkin=${encodeURIComponent(d.ma)}">Thử check-in (bản demo)</a></p>` : ''}
     <p><b>Vị trí:</b> ${thoat(d.viTri || 'Chưa có mô tả')} (${toaDo})</p>
     <p><b>Tiện ích:</b> ${thoat(d.noiDung || 'Chưa có thông tin')}</p>
     ${d.gio ? `<p><b>Giờ hoạt động:</b> ${thoat(d.gio)}</p>` : ''}
