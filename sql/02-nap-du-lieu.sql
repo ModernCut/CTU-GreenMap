@@ -13,7 +13,6 @@ insert into public.don_vi (ma, ten, mau) values
   ('KHXH', 'Khoa Khoa học Chính trị, Xã hội và Nhân văn', false),
   ('LUAT', 'Khoa Luật', false),
   ('MT', 'Khoa Môi trường và Tài nguyên Thiên nhiên', false),
-  ('NNGU', 'Khoa Ngoại ngữ', false),
   ('CNSH', 'Viện Công nghệ Sinh học và Thực phẩm', false),
   ('MEKONG', 'Viện Mekong', false),
   ('DV_A', 'Đơn vị mẫu A', true),
