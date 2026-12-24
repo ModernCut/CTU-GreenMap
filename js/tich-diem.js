@@ -3,6 +3,12 @@ const TichDiem = (() => {
   const o = $('tich-diem');
   const TEN_TT = { CHO: 'Đang chờ quán', XAC_NHAN: 'Đã xác nhận', TU_CHOI: 'Bị từ chối', HET_HAN: 'Hết hạn' };
   const DU_DIEM = 'Đủ điều kiện quy đổi theo quy định được phê duyệt';
+  // Bình nước của thẻ điểm, day là phần đã đầy từ 0 đến 1.
+  const THAN_BINH = 'M22 32H58C60 40 70 43 70 56V112A12 12 0 0 1 58 124H22A12 12 0 0 1 10 112V56C10 43 20 40 22 32Z';
+  const binhNuoc = day => `<svg class="binh" viewBox="0 0 80 130" aria-hidden="true"><clipPath id="than-binh"><path d="${THAN_BINH}"/></clipPath>
+    <path d="${THAN_BINH}" fill="#fff" fill-opacity=".14"/><g clip-path="url(#than-binh)"><path transform="translate(0 ${(92 * (1 - day)).toFixed(1)})" d="M-40 34Q-25 28 -10 34T20 34T50 34T80 34T110 34T140 34V240H-40Z" fill="#5fc3d6"/></g>
+    <path d="${THAN_BINH}" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="18" y="18" width="44" height="14" rx="4" fill="#c5e36b"/><path d="M30 18V10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v8" fill="none" stroke="#c5e36b" stroke-width="4"/>
+    <path d="M28 86C27 73 36 66 51 66C52 80 44 89 32 87M28 93C31 85 36 79 42 75" fill="#c5e36b" stroke="#12492f" stroke-width="2" stroke-linecap="round"/></svg>`;
   let k = null, mo = false, ts = {}, d = null, lanTai = 0;
   let form = '';          // '', 'canh-bao', 'dang-nhap'
   let theoId = null;      // lượt vừa gửi hoặc đang chờ, để báo kết quả
@@ -113,10 +119,10 @@ const TichDiem = (() => {
 
   function diemSo() {
     const tong = d.luot.reduce((a, l) => a + l.so_diem, 0), moc = d.cauHinh.moc_quy_doi;
-    return `<div class="khoi"><p class="nho">${thoat(d.hoSo.ten_hien_thi)}, ${thoat(d.donVi.find(x => x.ma === d.hoSo.don_vi)?.ten)}</p>
+    return `<div class="khoi diem-the">${binhNuoc(Math.min(tong / moc, 1))}<div><p class="nho">${thoat(d.hoSo.ten_hien_thi)}, ${thoat(d.donVi.find(x => x.ma === d.hoSo.don_vi)?.ten)}</p>
       <h2>Điểm của bạn</h2><p class="so-lon" id="tong-diem">${tong} <small>/ ${moc} điểm</small></p>
       <progress max="${moc}" value="${Math.min(tong, moc)}" aria-label="Tiến độ đến ${moc} điểm"></progress>
-      ${tong >= moc ? `<p class="du-diem">${DU_DIEM}</p>` : `<p>Còn ${moc - tong} điểm nữa là đến mốc ${moc}.</p>`}</div>`;
+      ${tong >= moc ? `<p class="du-diem">${DU_DIEM}</p>` : `<p>Còn ${moc - tong} điểm nữa là đến mốc ${moc}.</p>`}</div></div>`;
   }
 
   function lichSu() {
@@ -151,8 +157,9 @@ const TichDiem = (() => {
         if (vao && q) h += `<p>Quán: <b>${thoat(q.ten)}</b></p>`;
         const l = d.luot.find(x => x.id === theoId), tt = l && trangThai(l);
         // Mã quán sai thì báo ngay, chưa mời tạo tài khoản.
-        h += vao ? (ts.quan && !q ? guiYeuCau() : vao) : `<div role="status">${ketQua()}</div>` + (tt === 'CHO' || tt === 'XAC_NHAN' ? '' : guiYeuCau(tt === 'HET_HAN')) + diemSo();
-        h += LUU_Y + (vao ? '' : lichSu()) + luat() + (vao ? '' : doiTaiKhoan());
+        if (vao) h += (ts.quan && !q ? guiYeuCau() : vao) + LUU_Y + luat();
+        else h += `<div class="hai-ben"><div><div role="status">${ketQua()}</div>${tt === 'CHO' || tt === 'XAC_NHAN' ? '' : guiYeuCau(tt === 'HET_HAN')}</div>
+          <div class="phu">${diemSo()}${LUU_Y}</div><div class="duoi">${lichSu()}${luat()}${doiTaiKhoan()}</div></div>`;
       }
     }
     if (h !== htmlCu) o.innerHTML = htmlCu = h; // không vẽ lại khi không có gì đổi, để khỏi mất chữ đang gõ

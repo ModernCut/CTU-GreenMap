@@ -2,6 +2,12 @@
 const ThongKe = (() => {
   const o = $('thong-ke');
   const CHI_SO = [['kg', 'Nhựa thu gom', 'kg'], ['check_in', 'Lượt check-in xanh', 'lượt'], ['luot', 'Lượt dùng bình, hộp đã xác nhận', 'lượt'], ['co2', 'CO₂ ước tính cắt giảm', 'kg CO₂e']];
+  const HINH_CS = {
+    kg: 'M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3ZM7 12h10M7 16h10',
+    check_in: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21ZM9 9.5l2.2 2.2L15.2 7.6',
+    luot: 'M5 8h12v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5ZM17 10h2a2 2 0 0 1 0 4h-2M8 5V3M12 5V3',
+    co2: 'M5 19C4 9 10 4 20 4C20.5 14 15 20 7 18.5M5 21C7 15 10.5 11 15 8.5'
+  };
   const CHUA_CO = 'Chưa có số liệu theo đơn vị';
   let k = null, d = null, chon = '', loi = false, luc = '', dung = null, htmlCu = '';
 
@@ -34,7 +40,7 @@ const ThongKe = (() => {
     const trong = ['kg', 'co2'].includes(ma) && chuaNhapKg(s);
     const o1 = (nhan, lop, x) => `<div class="${lop}"><dt>${nhan}</dt><dd>${x === null ? '<span class="chua">Chưa nhập</span>' : `<b>${so(x)}</b> ${donVi}`}</dd></div>`;
     const c = d.cauHinh;
-    return `<article class="khoi chi-so" data-chi-so="${ma}"><h2>${ten}</h2>`
+    return `<article class="khoi chi-so" data-chi-so="${ma}"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HINH_CS[ma]}"/></svg>${ten}</h2>`
       + (trong ? `<p class="chua">${chon ? CHUA_CO : 'Chưa có số liệu'}</p>` : `<dl>${o1('Phát sinh trong demo', 'phat-sinh', s.demo[ma])}${o1('Dữ liệu minh họa', 'minh-hoa', s.mau[ma])}</dl>`)
       + (ma === 'co2' ? `<details><summary>${thoat(c.nhan_co2)}</summary><p>Cách tính: số kg nhựa nhân ${so(c.he_so_co2)} kg CO₂e. ${thoat(window.CAU_HINH.giaiThichCo2)}</p></details>
         ${/^https?:/.test(c.nguon_co2) ? `<p><a href="${thoat(c.nguon_co2)}" target="_blank" rel="noopener">Nguồn hệ số</a></p>` : ''}<p>Lượt bình, hộp không được quy ra CO₂.</p>` : '') + '</article>';

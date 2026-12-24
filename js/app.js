@@ -105,16 +105,16 @@ async function veKienThuc(maThe) {
   }
   const the = maThe && khoKienThuc.flatMap(m => m.the).find(t => t.ma === maThe);
   if (the) {
-    o.innerHTML = `<div class="bai"><p><a href="?muc=kien-thuc">Tất cả chuyên mục</a></p><h1>${thoat(the.ten)}</h1>`
+    o.innerHTML = `<div class="bai"><p class="ve-kho"><a href="?muc=kien-thuc">Tất cả chuyên mục</a></p><h1>${thoat(the.ten)}</h1>`
       + (the.noiDung?.map(p => {
         const kieu = p.danhSo ? 'ol' : 'ul';
-        return `<h2>${thoat(p.tieuDe)}</h2><${kieu}>${p.muc.map(m => `<li>${thoat(m)}</li>`).join('')}</${kieu}>`
-          + [p.lienKet ?? []].flat().map(l => `<p><a href="${thoat(l.den)}"${/^https:/.test(l.den) ? ' target="_blank" rel="noopener"' : ''}>${thoat(l.chu)}</a></p>`).join('');
+        return `<section class="doan"><h2>${thoat(p.tieuDe)}</h2><${kieu}>${p.muc.map(m => `<li>${thoat(m)}</li>`).join('')}</${kieu}>`
+          + [p.lienKet ?? []].flat().map(l => `<p><a href="${thoat(l.den)}"${/^https:/.test(l.den) ? ' target="_blank" rel="noopener"' : ''}>${thoat(l.chu)}</a></p>`).join('') + '</section>';
       }).join('') ?? `<p class="bao">${CHUA_XONG}</p>`) + '</div>';
   } else {
-    o.innerHTML = '<h1>Kiến thức môi trường</h1>' + khoKienThuc.map(m => `<h2>${thoat(m.ten)}</h2><div class="luoi">`
-      + m.the.map(t => `<a class="the" href="?muc=kien-thuc&the=${t.ma}"><b>${thoat(t.ten)}</b><span>${thoat(t.noiDung ? t.tomTat : CHUA_XONG)}</span></a>`).join('')
-      + '</div>').join('');
+    o.innerHTML = '<h1>Kiến thức môi trường</h1><div class="kho">' + khoKienThuc.map(m => `<div class="chuyen-muc"><h2>${thoat(m.ten)}</h2><div class="luoi">`
+      + m.the.map(t => `<a class="the${t.noiDung ? '' : ' cho-xong'}" href="?muc=kien-thuc&the=${t.ma}"><b>${thoat(t.ten)}</b><span>${thoat(t.noiDung ? t.tomTat : CHUA_XONG)}</span></a>`).join('')
+      + '</div></div>').join('') + '</div>';
   }
 }
 
