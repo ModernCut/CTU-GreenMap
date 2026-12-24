@@ -120,6 +120,12 @@ function taoBanDo() {
     for (const [p, w, them] of duong) p.setStyle({ weight: Math.max(1.4, w * k) + them * Math.min(1, k) });
     xepCho();
   });
+  // Màn hình hẹp, đang ở mức toàn khu: mở thẻ làm bản đồ trượt đi, nên đóng thẻ thì canh lại toàn khu.
+  // Chờ hết lượt bấm, vì bấm sang nơi khác, mở sơ đồ hay chỉ đường cũng đóng thẻ cũ trước.
+  map.on('popupclose', () => setTimeout(() => {
+    const conThe = [...ghimDiem.values(), ...ghimNoi.values()].some(g => g.isPopupOpen());
+    if (!conThe && !soDo && !tuyen && map.getZoom() <= map.getMinZoom() + .01 && !matchMedia('(min-width: 800px)').matches) canhTruong();
+  }));
   $('chu-giai-bd').insertAdjacentHTML('afterbegin', bieuTuong('tram-nuoc', false) + bieuTuong('thu-gom', false));
   // Trang có thể mở ở mục khác, lúc đó khung rộng 0. Canh khi khung hiện ra và mỗi khi đổi bề rộng.
   new ResizeObserver(() => {

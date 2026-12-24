@@ -75,7 +75,47 @@
             "Điểm trong bản demo không dùng để xét điểm rèn luyện."
           ] }
         ]
-      }
+      },
+      {
+        "ma": "the-le-diem-xanh",
+        "ten": "Thể lệ Điểm Xanh (dự kiến)",
+        "tomTat": "Mức điểm dự kiến của chuỗi hoạt động Chạm Xanh, web chưa tính các điểm này.",
+        "noiDung": [
+          { "tieuDe": "Web đang tính điểm nào", "muc": [
+            "Hiện web chỉ cộng điểm khi quán xác nhận lượt mang bình, hộp cá nhân. Mức điểm xem ở màn hình Tích điểm.",
+            "Các hoạt động dưới đây là dự kiến, chưa tính trên web, và có thể thay đổi."
+          ], "lienKet": { "chu": "Mở màn hình Tích điểm", "den": "?muc=tich-diem" } },
+          { "tieuDe": "Thử thách 7 ngày (dự kiến, chưa tính trên web)", "muc": [
+            "Thử thách \"7 Ngày Chào Tạm Biệt Nhựa Dùng 1 Lần\".",
+            "Điểm theo số ngày hoàn thành hợp lệ, tối đa 35 Điểm Xanh."
+          ] },
+          { "tieuDe": "Giải chạy Green Run (dự kiến, chưa tính trên web)", "muc": [
+            "Áp dụng riêng cho từng cự ly 3 km và 5 km: giải Nhất 30, giải Nhì 25, giải Ba 20 Điểm Xanh.",
+            "Hoàn thành cự ly 5 km: 15 Điểm Xanh. Hoàn thành cự ly 3 km: 10 Điểm Xanh."
+          ] },
+          { "tieuDe": "Đổi nhựa và pin tại trạm (dự kiến, chưa tính trên web)", "muc": [
+            "1 kg chai nhựa sạch, đã ép dẹt: 10 Điểm Xanh.",
+            "1 kg ly nhựa, hộp nhựa sạch: 12 Điểm Xanh.",
+            "1 kg hộp sữa giấy: 12 Điểm Xanh.",
+            "5 viên pin cũ: 5 Điểm Xanh.",
+            "Thưởng thêm cho cá nhân, chi đoàn góp nhiều nhựa nhất tại trạm: giải Nhất 30, giải Nhì 20, giải Ba 15 Điểm Xanh."
+          ] },
+          { "tieuDe": "Đổi quà (dự kiến, chưa tính trên web)", "muc": [
+            "5 Điểm Xanh: một bộ ống hút inox.",
+            "10 Điểm Xanh: một chậu sen đá hoặc mầm xanh.",
+            "15 Điểm Xanh: một túi vải canvas."
+          ] },
+          { "tieuDe": "Mốc 100 điểm", "muc": [
+            "Đủ 100 điểm được xem xét quy đổi thành điểm rèn luyện theo quy định được phê duyệt.",
+            "Cách tính chung với mốc 100 điểm: chưa chốt.",
+            "Điểm trong bản demo không dùng để xét điểm rèn luyện."
+          ] },
+          { "tieuDe": "Nguồn", "muc": [
+            "Dự thảo kế hoạch chuỗi hoạt động hưởng ứng Ngày Môi trường Thế giới 05/6, chủ đề \"Chạm xanh - Lan tỏa hành động, Đánh bại ô nhiễm nhựa\"."
+          ] }
+        ]
+      },
+      { "ma": "di-cho-khong-tui-ni-long", "ten": "Đi chợ không túi ni lông" }
     ]
   }
 ]

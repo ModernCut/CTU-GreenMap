@@ -55,6 +55,7 @@ main > section > h1 { display: flex; align-items: center; min-height: 74px; marg
 #khung-ban-do { height: 440px; background: var(--nen); z-index: 0; font-family: var(--phong); }
 #chu-giai-bd { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; font-size: .8125rem; font-weight: 600; line-height: 1.35; color: var(--rung); border-top: 1px solid var(--vien); }
 #chu-giai-bd svg { flex: none; width: 20px; height: 20px; }
+#goi-y-bd { margin: 0; padding: 0 12px 8px; font-size: .8125rem; line-height: 1.35; color: var(--mo); }
 #thanh-bd { position: absolute; z-index: 1; top: 8px; left: 8px; right: 8px; display: flex; gap: 10px; padding: 8px 12px 8px 8px; background: #fff; border-radius: 14px; box-shadow: var(--bong); }
 #thanh-bd .ve { flex: none; width: 44px; height: 44px; padding: 0; font: 600 22px/1 var(--phong); color: var(--rung); background: var(--nen-la); border: 0; border-radius: 22px; cursor: pointer; }
 #thanh-bd b { display: block; font-size: .9375rem; line-height: 1.35; color: var(--rung); }
@@ -221,7 +222,7 @@ td::before { content: attr(data-nhan); flex: 1 1 45%; font-size: .9375rem; color
   body { padding-bottom: 0; }
   .khung { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   nav { position: static; gap: 4px; padding: 0; background: none; border: 0; box-shadow: none; }
-  nav a { flex: none; flex-direction: row; gap: 8px; min-height: 44px; padding: 8px 16px; font-size: .9375rem; color: #e4f1e7; border-radius: 22px; }
+  nav a { flex: none; flex-direction: row; gap: 8px; min-height: 44px; padding: 8px clamp(6px, 4vw - 24px, 16px); font-size: .9375rem; color: #e4f1e7; border-radius: 22px; }
   nav a:hover { background: #ffffff1c; }
   nav a:focus-visible { outline-color: #fff; outline-offset: 2px; }
   nav a[aria-current] { background: var(--la-non); }
@@ -231,6 +232,7 @@ td::before { content: attr(data-nhan); flex: 1 1 45%; font-size: .9375rem; color
   .hai-cot h2 { margin-top: 0; }
   #khung-ban-do { height: 600px; }
   #khung-ban-do:has(.leaflet-popup) .leaflet-control-zoom { display: block; }
+  #goi-y-bd { display: none; }
   #thanh-bd { right: auto; max-width: 420px; }
   .hai-cot > div:last-child { max-height: 637px; overflow-y: auto; padding: 0 6px 6px; scrollbar-width: thin; }
   .hai-cot > div:last-child h2 { position: sticky; top: 0; z-index: 1; padding: 4px 0 8px; background: var(--nen); }
@@ -242,7 +244,7 @@ td::before { content: attr(data-nhan); flex: 1 1 45%; font-size: .9375rem; color
   .chuyen-muc { display: flex; flex-direction: column; }
   .chuyen-muc:first-child { grid-column: 1 / -1; }
   .chuyen-muc:first-child h2 { margin-top: 0; }
-  .luoi { flex: 1; display: grid; gap: 14px; }
+  .luoi { display: grid; gap: 14px; }
   .chuyen-muc:first-child .luoi { grid-template-columns: repeat(3, 1fr); }
   .the { margin: 0; }
   .luoi-so { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
