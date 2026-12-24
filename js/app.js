@@ -28,7 +28,8 @@ let ghimDiem = new Map(), ghimNoi = new Map(), dangHien = [], lopPhu, khungTruon
 const tat = new Set();
 const noiCua = ma => V?.noi.find(n => n.ma === ma);
 const tramCua = ma => diem.filter(d => d.noiDat === ma);
-const linkGoogle = n => `<a class="google" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${n.viDo},${n.kinhDo}&travelmode=walking">Mở Google Maps từ chỗ bạn đứng</a>`;
+const loiVao = n => n.cua ?? [n.viDo, n.kinhDo]; // nơi đến của đường đi: lối vào nếu biết, không thì tâm tòa nhà
+const linkGoogle = n => `<a class="google" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${loiVao(n)}&travelmode=walking">Mở Google Maps từ chỗ bạn đứng</a>`;
 const nutNoi = n => `<div class="nut-noi"><button type="button" class="nut" data-duong="${n.ma}">Chỉ đường</button><button type="button" class="nut" data-so-do="${n.ma}">Xem sơ đồ</button></div>`;
 
 // n: địa điểm chung trùng chỗ với điểm hoạt động (Hội trường Rùa, Văn phòng Đoàn - Hội), nếu có
@@ -291,7 +292,7 @@ function timDuong(cong, noi) {
     noiHai(g.i, g.a, met(g.m, nut[g.a])); noiHai(g.i, g.b, met(g.m, nut[g.b]));
     return g;
   };
-  const dau = ghep([cong.viDo, cong.kinhDo]), cuoi = ghep([noi.viDo, noi.kinhDo]);
+  const dau = ghep([cong.viDo, cong.kinhDo]), cuoi = ghep(loiVao(noi));
   if (dau.a === cuoi.a && dau.b === cuoi.b) noiHai(dau.i, cuoi.i, met(dau.m, cuoi.m));
   // Dijkstra. ponytail: quét tìm nút gần nhất, đủ nhanh với khoảng 320 nút
   const kc = N.map(() => Infinity), truoc = [], cho = new Set(N.keys());
@@ -305,7 +306,7 @@ function timDuong(cong, noi) {
   }
   const diemQua = [];
   for (let i = cuoi.i; i !== undefined; i = truoc[i]) diemQua.unshift(N[i]);
-  return { ma: noi.ma, cong: cong.ma, dai: kc[cuoi.i] + dau.xa + cuoi.xa, qua: [[cong.viDo, cong.kinhDo], ...diemQua], dich: [noi.viDo, noi.kinhDo] };
+  return { ma: noi.ma, cong: cong.ma, dai: kc[cuoi.i] + dau.xa + cuoi.xa, qua: [[cong.viDo, cong.kinhDo], ...diemQua], dich: loiVao(noi) };
 }
 /* Chưa chọn cổng thì lấy cổng gần nhất, cũng là cổng ghi trong câu vị trí của thẻ */
 function chiDuong(ma, cong) {
@@ -327,8 +328,9 @@ function chiDuong(ma, cong) {
   xepCho();
   $('thanh-bd').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
 }
+const ghimToaDo = ma => { const n = noiCua(ma); return [n.viDo, n.kinhDo]; };
 // Lề phải chừa nút phóng to, lề dưới chừa dòng ghi nguồn và nhãn cổng
-const canhTuyen = () => map.fitBounds(L.latLngBounds([...tuyen.qua, tuyen.dich]), { paddingTopLeft: [40, $('thanh-bd').offsetHeight + 46], paddingBottomRight: [70, 56], maxZoom: 18.5, animate: false });
+const canhTuyen = () => map.fitBounds(L.latLngBounds([...tuyen.qua, tuyen.dich, ghimToaDo(tuyen.ma)]), { paddingTopLeft: [40, $('thanh-bd').offsetHeight + 46], paddingBottomRight: [70, 56], maxZoom: 18.5, animate: false });
 
 async function moBanDo() {
   $('loc').innerHTML = NHOM.map(n => `<button type="button" aria-pressed="true" data-nhom="${n.ma}">${bieuTuong(n.ma)}${n.ten}</button>`).join('');

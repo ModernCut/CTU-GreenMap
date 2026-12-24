@@ -45,9 +45,12 @@ function chuyenNoi(hang, coHinh) {
     if (!['0', '1', '2'].includes(h.muc)) bao('mức hiện phải là 0, 1 hoặc 2');
     const viDo = so(h.vi_do), kinhDo = so(h.kinh_do);
     if (ngoaiCanTho(viDo, kinhDo)) bao('thiếu tọa độ hoặc tọa độ nằm ngoài Cần Thơ');
+    // Lối vào: chỉ điền khi biết mặt có cửa, để đường không dẫn ra sau nhà
+    const cua = [so(h.loi_vao_vi_do), so(h.loi_vao_kinh_do)], coCua = cua.some(x => x !== null);
+    if (coCua && ngoaiCanTho(...cua)) bao('lối vào thiếu một tọa độ hoặc nằm ngoài Cần Thơ');
     const coToa = coHinh.has(h.ma);
     if (!coToa && !/chua ro toa/.test(h.osm)) bao('không có hình tòa nhà trong ban-do.json');
-    return { ma: h.ma, loai: h.loai, ten: h.ten, ngan: h.ten_ngan, hinh: h.hinh, muc: +h.muc, viDo, kinhDo, viTri: h.vi_tri_mo_ta, nguon: h.nguon, coToa };
+    return { ma: h.ma, loai: h.loai, ten: h.ten, ngan: h.ten_ngan, hinh: h.hinh, muc: +h.muc, viDo, kinhDo, viTri: h.vi_tri_mo_ta, nguon: h.nguon, coToa, ...(coCua && { cua }) };
   });
   if (loi.length) throw new Error(loi.join('\n'));
   return kq;
@@ -89,6 +92,8 @@ if (process.argv.includes('--thu')) {
   const noi = { ma: 'KT', loai: 'don-vi', ten: 'X', ten_ngan: 'X', hinh: 'nha', muc: '1', vi_do: '10.03', kinh_do: '105.77', osm: 'r1', vi_tri_mo_ta: 'X', nguon: 'X' };
   assert.equal(chuyenNoi([noi], new Set(['KT']))[0].coToa, true);
   assert.throws(() => chuyenNoi([noi], new Set()), /không có hình tòa nhà/);
+  assert.deepEqual(chuyenNoi([{ ...noi, loi_vao_vi_do: '10.03', loi_vao_kinh_do: '105.77' }], new Set(['KT']))[0].cua, [10.03, 105.77]);
+  assert.throws(() => chuyenNoi([{ ...noi, loi_vao_vi_do: '10.03' }], new Set(['KT'])), /lối vào/);
   assert.throws(() => chuyenNoi([noi, noi], new Set(['KT'])), /trùng mã/);
   assert.throws(() => docCsv(Buffer.from([0x6d, 0xe1, 0x0a])), /UTF-8/);
   console.log('Tự kiểm tra: ĐẠT');
