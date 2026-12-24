@@ -71,6 +71,9 @@ const HINH_NOI = {
   hoc: '<path d="M3 9.5 12 5l9 4.5-9 4.5ZM7 12v4.5c3 2 7 2 10 0V12"/>', yte: '<path d="M12 5v14M5 12h14"/>'
 };
 
+// Cổng trường: hai trụ, mái ngang, hai cánh cửa mở
+const HINH_CONG = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7.5 12 3l10 4.5M4.5 8v13M19.5 8v13M4.5 10.5h15M8 21v-7l-3.5-1.5M16 21v-7l3.5-1.5"/></svg></i>';
+
 /* Mỗi biểu tượng khai báo cỡ xa/gần (nửa bề rộng, px) và mức hiện; vị trí cuối do xepCho() quyết định */
 function taoGhim(o, html, the, { ten = '', lop = '', xa, gan, muc = 1, batBuoc = false, dungYen = false }) {
   const g = L.marker([o.viDo, o.kinhDo], {
@@ -104,7 +107,7 @@ function taoBanDo() {
   for (const x of nha) x.c.forEach(c => to(c, MAU[loaiNha(x)], { stroke: true, weight: 1, color: { 'don-vi': '#c46a3c', 'noi-chung': '#b98f2c', nha: '#cdbf9b' }[loaiNha(x)] }));
   lopPhu = L.layerGroup().addTo(map);
 
-  const cong = V.cong.map(c => Object.assign(taoGhim(c, '', null, { ten: c.ten, lop: 'cong', xa: 5, gan: 6, batBuoc: true, dungYen: true }), { cong: c.ma }));
+  const cong = V.cong.map(c => Object.assign(taoGhim(c, HINH_CONG, null, { ten: c.ten, lop: 'cong', xa: 10, gan: 13, batBuoc: true, dungYen: true }), { cong: c.ma }));
   for (const n of V.noi) {
     if (!n.muc) continue; // mức 0: đã có biểu tượng hoạt động ở đó
     ghimNoi.set(n.ma, taoGhim(n, `<i><svg viewBox="0 0 24 24" aria-hidden="true">${HINH_NOI[n.hinh] ?? HINH_NOI.nha}</svg></i>`
@@ -203,7 +206,7 @@ function xepCho() {
   const vat = o.filter(v => v.r).map(v => [v.x - v.r, v.y - v.r, v.x + v.r, v.y + v.r, v]);
   // Tên không ra ngoài bản vẽ; trong sơ đồ và chỉ đường thì không ra ngoài khung, không chui dưới thanh tiêu đề và nút phóng to
   const diemAnh = (x, y) => map.containerPointToLayerPoint([x, y]), { x: rong, y: cao } = map.getSize();
-  const bien = soDo || tuyen ? L.bounds([diemAnh(6, $('thanh-bd').offsetHeight + 12), diemAnh(rong - 6, cao - 24)])
+  const bien = soDo || tuyen ? L.bounds([diemAnh(6, $('thanh-bd').offsetHeight + 12), diemAnh(rong - 6, cao - map.attributionControl.getContainer().offsetHeight - 4)])
     : L.bounds([map.latLngToLayerPoint(khungTruong.getNorthWest()).subtract([4, 8]), map.latLngToLayerPoint(khungTruong.getSouthEast()).add([25, 8])]);
   if (soDo || tuyen) { const a = diemAnh(rong - 60, cao - 100); vat.push([a.x, a.y, a.x + 60, a.y + 100, null]); }
   if (tuyen) { // tên nơi đến không che đoạn nét đứt vào tòa nhà
@@ -226,12 +229,12 @@ function xepCho() {
     const t = v.el.querySelector('.ten');
     if (!t) return;
     t.hidden = false;
-    const w = t.offsetWidth, h = t.offsetHeight, { x, y } = v, r = v.r + (v.g.dungYen ? 0 : 3);
+    const w = t.offsetWidth, h = t.offsetHeight, { x, y } = v, r = v.r + (v.g.dungYen ? 2 : 3);
     const cho = v.r ? [[x - w / 2, y + r], [x - w / 2, y - r - h], [x + r, y - h / 2], [x - r - w, y - h / 2],
       ...[.2, .8, 0, 1].flatMap(k => [[x - w * k, y + r], [x - w * k, y - r - h]]),
       ...[-1, 1].flatMap(k => [[x + r, y - h / 2 + k * h * .6], [x - r - w, y - h / 2 + k * h * .6]]),
       ...(v.g.muc === 1 || v.g.batBuoc ? [[x - w / 2, y + r + 8], [x - w / 2, y - r - h - 8]] : [])] : [[x - w / 2, y - h / 2]];
-    const tot = chon(soDo || tuyen ? cho : cho.map(([a, b]) => [Math.max(bien.min.x, Math.min(a, bien.max.x - w)), b]), w, h, v.g.dungYen ? v : undefined);
+    const tot = chon(soDo || tuyen ? cho : cho.map(([a, b]) => [Math.max(bien.min.x, Math.min(a, bien.max.x - w)), b]), w, h);
     t.hidden = tot.s > 0 && !v.g.batBuoc && !tuyen;
     if (t.hidden) return;
     t.style.left = tot.h[0] - x + v.r + 'px'; t.style.top = tot.h[1] - y + v.r + 'px';
@@ -247,18 +250,27 @@ function xepCho() {
   // Thứ tự giành chỗ: nhãn cổng, tên trạm trong sơ đồ, nơi có trạm mẫu, hình thu nhỏ, nơi còn lại, nơi chỉ hiện khi phóng to
   const bac = v => v.g.dungYen ? 0 : v.g.batBuoc ? 1 : v.nho ? 2 : v.g.muc === 2 ? 4 : 3;
   o.sort((a, b) => bac(a) - bac(b));
-  o.filter(v => bac(v) < 3).forEach(datTen);
-  for (const v of o) {
+  const datHinh = v => {
+    let ket = 0; // phần hình nhỏ phải đè lên thứ khác vì hết chỗ
     for (const em of v.el.querySelectorAll('em')) {
       em.hidden = tat.has(em.dataset.nhom);
       if (em.hidden) continue;
       const w = xa ? 16 : 20, k = v.r + w * .4;
-      // Góc quanh biểu tượng, ưu tiên hai góc trên rồi hai góc dưới
-      const { h } = chon([-45, -135, 45, 135, 0, 180, -90, -20, -160, -70, -110, 20, 160, 70, 110, 90].map(g => g * Math.PI / 180)
-        .map(g => [v.x + k * Math.cos(g) - w / 2, v.y + k * Math.sin(g) - w / 2]), w, w, v);
+      // Góc quanh biểu tượng, ưu tiên hai góc trên rồi hai góc dưới, hết chỗ thì ra xa hơn 5px
+      const { h, s } = chon([0, 5].flatMap(xa => [-45, -135, 45, 135, 0, 180, -90, -20, -160, -70, -110, 20, 160, 70, 110, 90].map(g => g * Math.PI / 180)
+        .map(g => [v.x + (k + xa) * Math.cos(g) - w / 2, v.y + (k + xa) * Math.sin(g) - w / 2])), w, w, v);
       em.style.left = h[0] - v.x + v.r + 'px'; em.style.top = h[1] - v.y + v.r + 'px'; em.style.width = em.style.height = w + 'px';
       vat.push([...h, null]);
+      ket += s;
     }
+    return ket;
+  };
+  o.filter(v => bac(v) < 2).forEach(datTen);
+  for (const v of o) {
+    const n = vat.length;
+    if (bac(v) === 2) datTen(v);
+    // Tên chiếm mất chỗ của hình nhỏ thì đặt hình trước, tên sau
+    if (datHinh(v) > 0 && bac(v) === 2) { vat.length = n; datHinh(v); datTen(v); }
   }
   o.filter(v => bac(v) >= 3).forEach(datTen);
 }

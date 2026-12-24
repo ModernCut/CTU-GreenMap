@@ -104,14 +104,14 @@ main > section > h1, #nhan-vien > h1 { margin: -1px 0 20px; padding: 10px 0 18px
 .nhom-bd > svg { filter: drop-shadow(0 1px 2px #0006); }
 .noi i { padding: 12%; color: var(--rung); background: #fff; border: 1.5px solid #7fa98c; border-radius: 30%; box-shadow: 0 1px 3px #12492f33; }
 .noi.noi-chung i { color: #6b5210; background: #fff6da; border-color: #c9a64a; border-radius: 50%; }
-.noi i svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.noi i svg, .cong i svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .noi::before { content: ""; position: absolute; inset: -4px; }
 .ghim em { position: absolute; }
 .ten { position: absolute; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--rung); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .xa .ten { font-size: 11px; }
 .noi-chung .ten { color: #5b4408; }
-.cong { background: var(--ho); border: 2px solid #fff; border-radius: 50%; }
-.cong .ten { margin: -2px; padding: 3px 8px; font-size: 12px; color: #fff; background: var(--ho); border-radius: 11px; text-shadow: none; }
+.cong i { padding: 8%; color: #fff; background: var(--ho); border: 1.5px solid #fff; border-radius: 22%; box-shadow: 0 1px 3px #0006; }
+.cong .ten { padding: 3px 8px; font-size: 12px; color: #fff; background: var(--ho); border-radius: 11px; text-shadow: none; }
 .xa .cong .ten { padding: 1px 5px; font-size: 11px; }
 .tram .ten { width: max-content; max-width: 140px; padding: 3px 8px; white-space: normal; text-align: center; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px #12492f40; text-shadow: none; }
 .tram .ten b { display: block; margin-top: 2px; padding: 0 6px; font-size: 12px; color: #4a3600; background: #fff4d1; border: 1.5px dashed #8a6a00; border-radius: 6px; }
