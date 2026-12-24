@@ -76,7 +76,7 @@ function taoGhim(o, html, the, { ten = '', lop = '', xa, gan, muc = 1, batBuoc =
     title: the ? o.ten : '', interactive: !!the, keyboard: !!the, zIndexOffset: batBuoc ? 1000 : 0,
     icon: L.divIcon({ className: `ghim ${lop}`, iconSize: null, html: html + (ten ? `<span class="ten">${ten}</span>` : '') })
   });
-  if (the) g.bindPopup(the, { maxWidth: 270, minWidth: 220, maxHeight: 375, autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [10, 10] });
+  if (the) g.bindPopup(the, { maxWidth: Math.min(270, innerWidth - 92), minWidth: Math.min(220, innerWidth - 92), maxHeight: 375, autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [10, 10] });
   return Object.assign(g, { xa, gan, muc, batBuoc, dungYen });
 }
 
@@ -125,7 +125,7 @@ function taoBanDo() {
   map.on('popupclose', () => setTimeout(() => {
     const conThe = [...ghimDiem.values(), ...ghimNoi.values()].some(g => g.isPopupOpen());
     if (!conThe && !soDo && !tuyen && map.getZoom() <= map.getMinZoom() + .01 && !matchMedia('(min-width: 800px)').matches) canhTruong();
-  }));
+  }, 300)); // bản đồ còn trượt 0,25 giây sau khi mở thẻ, canh lúc đó sẽ bị kéo lệch
   $('chu-giai-bd').insertAdjacentHTML('afterbegin', bieuTuong('tram-nuoc', false) + bieuTuong('thu-gom', false));
   // Trang có thể mở ở mục khác, lúc đó khung rộng 0. Canh khi khung hiện ra và mỗi khi đổi bề rộng.
   new ResizeObserver(() => {
@@ -137,7 +137,7 @@ function taoBanDo() {
     const z = map.getBoundsZoom(khungTruong, false, L.point(28, 28));
     map.setMinZoom(z);
     (tuyen ? canhTuyen : soDo ? canhSoDo : canhTruong)();
-    map.setMaxBounds(khungTruong.pad(.4));
+    map.setMaxBounds(khungTruong.pad(1));
     xepCho(); // lần đầu, biểu tượng chỉ có mặt sau zoomend
   }).observe($('khung-ban-do'));
   document.fonts.addEventListener('loadingdone', xepCho); // phông về sau thì bề rộng tên đổi
