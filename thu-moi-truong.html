@@ -5,11 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Thử môi trường - CTU GreenMap</title>
-<link rel="stylesheet" href="thu-vien/leaflet-1.9.4/leaflet.css">
 <style>
 body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:640px;padding:16px;color:#17301f}
 h1{font-size:1.3rem}h2{font-size:1.05rem;margin:24px 0 8px}
-#ban-do{height:260px;border-radius:8px}
 button,input{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #7a8f80;box-sizing:border-box}
 button{background:#17663a;color:#fff;border-color:#17663a}
 input{width:100%;margin-bottom:8px}
@@ -20,8 +18,6 @@ li.dat{color:#17663a}li.loi{color:#a3231c}
 <body>
 <h1>Thử môi trường (CT-01)</h1>
 <p>Trang kỹ thuật, không phải trang dành cho sinh viên. Trang tải lúc <b id="tai-luc"></b>.</p>
-<h2>c) Nền bản đồ</h2>
-<div id="ban-do"></div>
 <h2>d) Supabase: ẩn danh, đọc bảng, thời gian thực</h2>
 <button id="thu">Bắt đầu thử</button>
 <p>Giá trị trong bảng thử:</p>
@@ -34,9 +30,8 @@ li.dat{color:#17663a}li.loi{color:#a3231c}
 </form>
 <h2>Kết quả</h2>
 <ol id="ket-qua"></ol>
-<script src="thu-vien/leaflet-1.9.4/leaflet.js"></script>
 <script src="thu-vien/supabase-js-2.121.0/supabase.js"></script>
-<script src="js/cau-hinh.js?v=4"></script>
+<script src="js/cau-hinh.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const gio = () => new Date().toLocaleTimeString('vi-VN');
@@ -47,12 +42,7 @@ function ghi(dat, chu) {
   li.textContent = `${gio()} ${dat ? 'ĐẠT' : 'KHÔNG ĐẠT'}: ${chu}`;
   $('ket-qua').append(li);
 }
-const { banDo: B, supabase: S } = CAU_HINH;
-const nen = L.tileLayer(B.nen, { maxZoom: B.zoomToiDa, attribution: B.ghiNguon })
-  .addTo(L.map('ban-do').setView(B.tam, B.zoom));
-nen.once('tileload', () => ghi(true, 'c) nền OpenStreetMap hiện được'));
-nen.once('tileerror', () => ghi(false, 'c) có ô nền bản đồ không tải được'));
-
+const { supabase: S } = CAU_HINH;
 const db = supabase.createClient(S.url, S.khoaCongKhai, { auth: { storageKey: 'gm-thu' } });
 $('thu').onclick = async () => {
   $('thu').disabled = true;

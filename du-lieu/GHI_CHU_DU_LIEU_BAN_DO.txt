@@ -1,0 +1,7 @@
+DỮ LIỆU BẢN ĐỒ KHU II
+Nguồn: © Những người đóng góp OpenStreetMap, https://www.openstreetmap.org/copyright
+Lấy qua Overture Maps Foundation, bản phát hành 2026-12-16.0, https://overturemaps.org . Chỉ giữ tòa nhà và đường có nguồn OpenStreetMap.
+Giấy phép: Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+Áp dụng cho: du-lieu/ban-do.json và tọa độ các nơi trong noi-tren-ban-do.csv. Ai dùng lại phần này phải ghi nguồn và giữ giấy phép ODbL.
+Đã thay đổi: cắt theo ranh Khu II, bỏ thuộc tính không cần, thêm cây trang trí, tên đơn vị, vị trí bằng lời.
+Không lấy tọa độ hay hình từ Google Maps. Trạm nước, trạm thu gom là vị trí giả định của nhóm, không thuộc OpenStreetMap.

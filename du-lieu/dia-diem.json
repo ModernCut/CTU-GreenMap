@@ -1,49 +1,5 @@
 [
   {
-    "ma": "TN01",
-    "nhom": "tram-nuoc",
-    "ten": "Trạm nước mẫu 1",
-    "viTri": "Vị trí mẫu, chưa khảo sát",
-    "viDo": 10.0322,
-    "kinhDo": 105.7694,
-    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
-    "gio": "",
-    "daXacMinh": false
-  },
-  {
-    "ma": "TN02",
-    "nhom": "tram-nuoc",
-    "ten": "Trạm nước mẫu 2",
-    "viTri": "Vị trí mẫu, chưa khảo sát",
-    "viDo": 10.0296,
-    "kinhDo": 105.767,
-    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
-    "gio": "",
-    "daXacMinh": false
-  },
-  {
-    "ma": "TG01",
-    "nhom": "thu-gom",
-    "ten": "Trạm thu gom nhựa và pin mẫu 1",
-    "viTri": "Vị trí giả định gần Nhà học B1, chưa có trạm thật",
-    "viDo": 10.0315,
-    "kinhDo": 105.7682,
-    "noiDung": "Ví dụ: nhận chai nhựa sạch, nắp chai và pin cũ. Để pin vào thùng riêng, không bỏ chung với nhựa.",
-    "gio": "Ví dụ: 7:00 đến 17:00 các ngày trong tuần",
-    "daXacMinh": false
-  },
-  {
-    "ma": "TG02",
-    "nhom": "thu-gom",
-    "ten": "Trạm thu gom nhựa và pin mẫu 2",
-    "viTri": "Vị trí giả định gần nhà xe Ký túc xá A, chưa có trạm thật",
-    "viDo": 10.0342,
-    "kinhDo": 105.7704,
-    "noiDung": "Ví dụ: nhận chai nhựa, ly nhựa đã tráng sạch và pin cũ. Ép dẹp chai trước khi bỏ vào thùng.",
-    "gio": "Ví dụ: 7:00 đến 19:00 mỗi ngày",
-    "daXacMinh": false
-  },
-  {
     "ma": "CT01",
     "nhom": "can-tin",
     "ten": "Căn tin Trường Khoa học Tự nhiên (ví dụ demo)",
@@ -52,7 +8,8 @@
     "kinhDo": 105.77097,
     "noiDung": "Căn tin dùng làm ví dụ cho bản demo, chưa xác nhận tham gia tích điểm.",
     "gio": "",
-    "daXacMinh": false
+    "daXacMinh": false,
+    "noiDat": ""
   },
   {
     "ma": "CT02",
@@ -63,7 +20,8 @@
     "kinhDo": 105.7648,
     "noiDung": "Căn tin dùng làm ví dụ cho bản demo, chưa xác nhận tham gia tích điểm.",
     "gio": "",
-    "daXacMinh": false
+    "daXacMinh": false,
+    "noiDat": ""
   },
   {
     "ma": "HD01",
@@ -74,7 +32,8 @@
     "kinhDo": 105.76944,
     "noiDung": "Nơi dùng làm ví dụ cho hoạt động, check-in và tuyên truyền sống xanh.",
     "gio": "",
-    "daXacMinh": false
+    "daXacMinh": false,
+    "noiDat": ""
   },
   {
     "ma": "HD02",
@@ -85,6 +44,103 @@
     "kinhDo": 105.7696,
     "noiDung": "Nơi dùng làm ví dụ cho hoạt động, check-in và tuyên truyền sống xanh.",
     "gio": "",
-    "daXacMinh": false
+    "daXacMinh": false,
+    "noiDat": ""
+  },
+  {
+    "ma": "TN01",
+    "nhom": "tram-nuoc",
+    "ten": "Trạm nước mẫu 1",
+    "viTri": "Trường CNTT và TT, vị trí giả định",
+    "viDo": 10.03098,
+    "kinhDo": 105.76905,
+    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "CNTT"
+  },
+  {
+    "ma": "TG01",
+    "nhom": "thu-gom",
+    "ten": "Trạm thu gom nhựa và pin mẫu 1",
+    "viTri": "Trường CNTT và TT, gần nhà xe, vị trí giả định",
+    "viDo": 10.03128,
+    "kinhDo": 105.76945,
+    "noiDung": "Ví dụ: nhận chai nhựa sạch, nắp chai và pin cũ.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "CNTT"
+  },
+  {
+    "ma": "TN02",
+    "nhom": "tram-nuoc",
+    "ten": "Trạm nước mẫu 2",
+    "viTri": "Trường Nông nghiệp, vị trí giả định",
+    "viDo": 10.0299,
+    "kinhDo": 105.7676,
+    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "NN"
+  },
+  {
+    "ma": "TG02",
+    "nhom": "thu-gom",
+    "ten": "Trạm thu gom nhựa và pin mẫu 2",
+    "viTri": "Trường Nông nghiệp, vị trí giả định",
+    "viDo": 10.03035,
+    "kinhDo": 105.76815,
+    "noiDung": "Ví dụ: nhận chai nhựa sạch, nắp chai và pin cũ.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "NN"
+  },
+  {
+    "ma": "TN03",
+    "nhom": "tram-nuoc",
+    "ten": "Trạm nước mẫu 3",
+    "viTri": "Trường Kinh tế, vị trí giả định",
+    "viDo": 10.03325,
+    "kinhDo": 105.77085,
+    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "KT"
+  },
+  {
+    "ma": "TG03",
+    "nhom": "thu-gom",
+    "ten": "Trạm thu gom nhựa và pin mẫu 3",
+    "viTri": "Trường Kinh tế, vị trí giả định",
+    "viDo": 10.033,
+    "kinhDo": 105.7713,
+    "noiDung": "Ví dụ: nhận chai nhựa sạch, nắp chai và pin cũ.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "KT"
+  },
+  {
+    "ma": "TN04",
+    "nhom": "tram-nuoc",
+    "ten": "Trạm nước mẫu 4",
+    "viTri": "Trung tâm Học liệu, vị trí giả định",
+    "viDo": 10.03025,
+    "kinhDo": 105.77128,
+    "noiDung": "Ví dụ: lấy nước uống miễn phí vào bình cá nhân.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "TTHL"
+  },
+  {
+    "ma": "TG04",
+    "nhom": "thu-gom",
+    "ten": "Trạm thu gom nhựa và pin mẫu 4",
+    "viTri": "Trung tâm Học liệu, vị trí giả định",
+    "viDo": 10.02998,
+    "kinhDo": 105.7716,
+    "noiDung": "Ví dụ: nhận chai nhựa sạch, nắp chai và pin cũ.",
+    "gio": "",
+    "daXacMinh": false,
+    "noiDat": "TTHL"
   }
 ]

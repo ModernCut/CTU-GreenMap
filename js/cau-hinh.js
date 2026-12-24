@@ -9,12 +9,16 @@ window.CAU_HINH = {
   tuThuDemo: true,
   // Đi cùng he_so_co2 trong bảng cau_hinh. Đổi hệ số thì sửa cả câu này.
   giaiThichCo2: 'Hệ số chỉ dựa trên hai loại nhựa HDPE và PET, và là mức giảm so với sản xuất từ nguyên liệu mới.',
+  // Bản vẽ Khu II nằm trong du-lieu/ban-do.json. Mức phóng: dưới zoomXa thì biểu tượng nhỏ, từ zoomChiTiet mới hiện các nơi mức 2.
   banDo: {
-    tam: [10.0317, 105.7679],
-    zoom: 16,
-    zoomToiDa: 19,
-    nen: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    ghiNguon: '&copy; Những người đóng góp <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    zoomXa: 16.2,
+    zoomChiTiet: 16.9,
+    zoomToiDa: 20,
+    // Nơi chỉ hiện khi phóng to nếu màn hình hẹp, máy tính hiện ngay (mã trong noi-tren-ban-do.csv)
+    anTrenDienThoai: ['NDH'],
+    // Điểm hoạt động (dia-diem.csv) trùng địa điểm chung (noi-tren-ban-do.csv): dùng một biểu tượng, một thẻ
+    trungNoi: { HD01: 'RUA', HD02: 'VPD' },
+    ghiNguon: 'Bản vẽ lại, dữ liệu &copy; Những người đóng góp <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
   },
   // Thứ tự này là thứ tự nút lọc. Hình của từng nhóm nằm trong js/app.js (HINH).
   nhom: [
@@ -27,7 +31,7 @@ window.CAU_HINH = {
   // Nhóm kiến thức không có trong dia-diem.csv vì là lối vào kho nội dung, không phải nơi có thật.
   loiVaoKienThuc: {
     ma: 'KT', nhom: 'kien-thuc', ten: 'Lối vào kho kiến thức',
-    viTri: 'Biểu tượng đặt giữa bản đồ để mở kho kiến thức, không phải một phòng có thật.',
+    viTri: 'Biểu tượng đặt trên bản đồ để mở kho kiến thức, không phải một phòng có thật.',
     viDo: 10.0306, kinhDo: 105.7706,
     noiDung: 'Phân loại rác, vấn đề môi trường, giải pháp và lối sống xanh.',
     gio: '', daXacMinh: false

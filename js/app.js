@@ -20,60 +20,273 @@ function bieuTuong(nhom, daXacMinh = true) {
     + `<path d="${ngoai}" fill="none" ${vien}/><path d="${trong}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
-/* Bản đồ và danh sách */
-let diem = [], map = null;
-const tat = new Set(), ghim = new Map();
+/* Bản đồ và danh sách. Hai danh sách tra riêng: diem (dia-diem.json) và V.noi (ban-do.json).
+   Không gộp theo mã, vì KT vừa là Trường Kinh tế vừa là lối vào kho kiến thức. */
+let diem = [], map = null, V = null;
+let soDo = null, rongCu = 0;      // mã nơi đang mở sơ đồ; bề rộng khung lần canh gần nhất
+let ghimDiem = new Map(), ghimNoi = new Map(), dangHien = [], lopPhu, khungTruong;
+const tat = new Set();
+const noiCua = ma => V?.noi.find(n => n.ma === ma);
+const tramCua = ma => diem.filter(d => d.noiDat === ma);
+const linkGoogle = n => `<a class="google" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${n.viDo},${n.kinhDo}&travelmode=walking">Mở Google Maps từ chỗ bạn đứng</a>`;
+const nutNoi = n => `${linkGoogle(n)}<div class="nut-noi"><button type="button" class="nut" data-so-do="${n.ma}">Xem sơ đồ</button></div>`;
 
-function htmlDiem(d) {
-  const toaDo = d.viDo === null ? 'Chưa có tọa độ' : `${d.viDo}, ${d.kinhDo}`;
-  return `<div class="dia-diem"><h3>${thoat(d.ten)}</h3>
-    <div class="nhom">${thoat(NHOM.find(n => n.ma === d.nhom).ten)}</div>
+// n: địa điểm chung trùng chỗ với điểm hoạt động (Hội trường Rùa, Văn phòng Đoàn - Hội), nếu có
+function htmlDiem(d, n) {
+  const toaDo = d.viDo === null ? 'Chưa có tọa độ' : `${d.viDo}, ${d.kinhDo}`, nhom = NHOM.find(x => x.ma === d.nhom);
+  return `<div class="dia-diem" style="--nhom:${nhom.mau}"><h3>${thoat(d.ten)}</h3>
+    <div class="nhom">${thoat(nhom.ten)}</div>
     ${d.daXacMinh ? '' : '<div class="nhan">Vị trí minh họa</div>'}
     ${d.nhom === 'hoat-dong' && window.CAU_HINH.tuThuDemo ? `<p><a class="thu" href="?checkin=${encodeURIComponent(d.ma)}">Thử check-in (bản demo)</a></p>` : ''}
-    <p><b>Vị trí:</b> ${thoat(d.viTri || 'Chưa có mô tả')} (${toaDo})</p>
+    <p><b>Vị trí:</b> ${n ? thoat(n.viTri) : `${thoat(d.viTri || 'Chưa có mô tả')} <span class="toa-do">(${toaDo})</span>`}</p>
     <p><b>Tiện ích:</b> ${thoat(d.noiDung || 'Chưa có thông tin')}</p>
     ${d.gio ? `<p><b>Giờ hoạt động:</b> ${thoat(d.gio)}</p>` : ''}
-    ${d.nhom === 'kien-thuc' ? '<p><a href="?muc=kien-thuc">Mở kho kiến thức</a></p>' : ''}</div>`;
+    ${d.nhom === 'kien-thuc' ? '<p><a href="?muc=kien-thuc">Mở kho kiến thức</a></p>' : ''}
+    ${n ? `<p class="nguon">${thoat(n.nguon)}.</p>${nutNoi(n)}` : ''}</div>`;
+}
+function htmlNoi(n) {
+  const tram = tramCua(n.ma);
+  return `<div class="dia-diem"><h3>${thoat(n.ten)}</h3>
+    <p><b>Vị trí:</b> ${thoat(n.viTri)}</p>
+    <p><b>Tiện ích xanh:</b> ${tram.length ? `${tram.length} trạm minh họa, chưa có thật: ${tram.map(d => thoat(d.ten)).join(', ')}.` : 'Bản demo chưa có tiện ích xanh ở đây.'}</p>
+    <p class="nguon">${thoat(n.nguon)}.</p>${nutNoi(n)}</div>`;
 }
 
 function veDiem() {
-  for (const [ma, g] of ghim) {
-    const hien = !tat.has(diem.find(d => d.ma === ma).nhom);
-    if (hien) g.addTo(map); else g.remove();
-  }
+  if (map) hienGhim();
   const ds = diem.filter(d => !tat.has(d.nhom));
   $('danh-sach').innerHTML = ds.map(d => `<li>${bieuTuong(d.nhom, d.daXacMinh)}<div>${htmlDiem(d)}
-    ${ghim.has(d.ma) ? `<button type="button" data-xem="${thoat(d.ma)}" aria-label="Xem ${thoat(d.ten)} trên bản đồ">Xem trên bản đồ</button>` : ''}</div></li>`).join('')
+    ${ghimDiem.has(d.ma) ? `<button type="button" data-xem="${thoat(d.ma)}" aria-label="Xem ${thoat(d.ten)} trên bản đồ">Xem trên bản đồ</button>` : ''}</div></li>`).join('')
     || '<li>Bạn đang tắt hết các nhóm. Bật một nhóm để xem địa điểm.</li>';
 }
 
+const MAU = {
+  co: '#bfe3a8', ruong: '#d3e6a2', san: '#8fcf9b', nuoc: '#7cc8d8', nha: '#fbf6e6', 'don-vi': '#f0a070', 'noi-chung': '#f2cf72'
+};
+const HINH_NOI = {
+  nha: '<path d="M3 10 12 4l9 6M5 10v9h14v-9M9.5 19v-5h5v5"/>', sach: '<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2ZM12 6v14"/>',
+  tt: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/>', giuong: '<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/>',
+  hoc: '<path d="M3 9.5 12 5l9 4.5-9 4.5ZM7 12v4.5c3 2 7 2 10 0V12"/>', yte: '<path d="M12 5v14M5 12h14"/>'
+};
+
+/* Mỗi biểu tượng khai báo cỡ xa/gần (nửa bề rộng, px) và mức hiện; vị trí cuối do xepCho() quyết định */
+function taoGhim(o, html, the, { ten = '', lop = '', xa, gan, muc = 1, batBuoc = false, dungYen = false }) {
+  const g = L.marker([o.viDo, o.kinhDo], {
+    title: the ? o.ten : '', interactive: !!the, keyboard: !!the, zIndexOffset: batBuoc ? 1000 : 0,
+    icon: L.divIcon({ className: `ghim ${lop}`, iconSize: null, html: html + (ten ? `<span class="ten">${ten}</span>` : '') })
+  });
+  if (the) g.bindPopup(the, { maxWidth: 270, minWidth: 220, maxHeight: 375, autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [10, 10] });
+  return Object.assign(g, { xa, gan, muc, batBuoc, dungYen });
+}
+
 function taoBanDo() {
-  if (!window.L) { $('loi-nen').hidden = false; return; }
-  map = L.map('khung-ban-do').setView(BD.tam, BD.zoom);
-  map.attributionControl.setPrefix(false);
-  map.zoomControl.setPosition('topright');
-  L.tileLayer(BD.nen, { maxZoom: BD.zoomToiDa, attribution: BD.ghiNguon })
-    .on('tileerror', () => { $('loi-nen').hidden = false; })
-    .on('tileload', () => { $('loi-nen').hidden = true; })
-    .addTo(map);
+  map = L.map('khung-ban-do', { zoomSnap: .05, zoomDelta: .75, renderer: L.svg({ padding: .6 }), maxZoom: BD.zoomToiDa, zoomControl: false });
+  L.control.zoom({ position: 'bottomright', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(map);
+  map.attributionControl.setPrefix(false).setPosition('bottomleft').addAttribution(BD.ghiNguon);
+  const to = (c, mau, them) => L.polygon(c, { stroke: false, fillColor: mau, fillOpacity: 1, interactive: false, ...them }).addTo(map);
+  const theo = (...l) => V.lop.filter(x => l.includes(x.l));
+  to(V.ranh.map(p => [p[0] - .00009, p[1] + .00003]), '#a9cdb3');
+  khungTruong = to(V.ranh, '#dff0d3', { stroke: true, color: '#fff', weight: 3 }).getBounds();
+  for (const x of theo('co', 'ruong', 'san', 'nuoc')) x.c.forEach(c => to(c, MAU[x.l]));
+  for (const x of theo('muong')) L.polyline(x.c, { color: MAU.nuoc, weight: 3, interactive: false }).addTo(map);
+  const duong = [];
+  for (const [mau, them] of [['#c9d6c4', 2.5], ['#fff', 0]]) for (const x of theo('duong', 'nho'))
+    duong.push([L.polyline(x.c, { color: mau, interactive: false, lineCap: 'round' }).addTo(map), x.l === 'duong' ? 6 : 2.5, them]);
+  V.cay.forEach((p, i) => L.circle(p, { stroke: false, fillOpacity: 1, interactive: false, radius: 4 + i % 3 * 1.2, fillColor: ['#6dbb74', '#86c96f', '#58aa6c'][i % 3] }).addTo(map));
+  const nha = theo('nha'), loaiNha = x => noiCua(x.u)?.loai ?? 'nha';
+  for (const x of nha) x.c.forEach(c => to(c.map(v => v.map(p => [p[0] - .000035, p[1] + .00003])), { 'don-vi': '#a35a35', 'noi-chung': '#a8832f', nha: '#b9b694' }[loaiNha(x)]));
+  for (const x of nha) x.c.forEach(c => to(c, MAU[loaiNha(x)], { stroke: true, weight: 1, color: { 'don-vi': '#c46a3c', 'noi-chung': '#b98f2c', nha: '#cdbf9b' }[loaiNha(x)] }));
+  lopPhu = L.layerGroup().addTo(map);
+
+  const cong = V.cong.map(c => taoGhim(c, '', null, { ten: c.ten, lop: 'cong', xa: 5, gan: 6, batBuoc: true, dungYen: true }).addTo(map));
+  for (const n of V.noi) {
+    if (!n.muc) continue; // mức 0: đã có biểu tượng hoạt động ở đó
+    ghimNoi.set(n.ma, taoGhim(n, `<i><svg viewBox="0 0 24 24" aria-hidden="true">${HINH_NOI[n.hinh] ?? HINH_NOI.nha}</svg></i>`
+      + ['tram-nuoc', 'thu-gom'].filter(k => tramCua(n.ma).some(d => d.nhom === k)).map(k => `<em data-nhom="${k}">${bieuTuong(k, false)}</em>`).join(''),
+      () => htmlNoi(n), { ten: thoat(n.ngan), lop: `noi ${n.loai}`, xa: 10, gan: n.muc === 2 ? 12 : 14, muc: BD.anTrenDienThoai.includes(n.ma) ? 'may-tinh' : n.muc }));
+  }
   for (const d of diem) {
     if (d.viDo === null) continue;
-    ghim.set(d.ma, L.marker([d.viDo, d.kinhDo], {
-      title: d.ten,
-      icon: L.divIcon({ className: 'bieu-tuong', html: bieuTuong(d.nhom, d.daXacMinh), iconSize: [40, 40], popupAnchor: [0, -16] })
-    }).bindPopup(htmlDiem(d), { maxWidth: 250, maxHeight: 230 }));
+    const n = noiCua(BD.trungNoi[d.ma]);
+    ghimDiem.set(d.ma, taoGhim(d, bieuTuong(d.nhom, d.daXacMinh), () => htmlDiem(d, n), {
+      ten: d.noiDat ? `${thoat(d.ten)}<b>minh họa</b>` : n ? thoat(n.ngan) : '', lop: d.noiDat ? 'nhom-bd tram' : 'nhom-bd', xa: 14, gan: 19, batBuoc: !!d.noiDat
+    }));
   }
+  hienGhim.cong = cong;
+
+  map.on('zoomend', () => {
+    const k = 2 ** (map.getZoom() - 17.5);
+    for (const [p, w, them] of duong) p.setStyle({ weight: Math.max(1.4, w * k) + them * Math.min(1, k) });
+    xepCho();
+  });
+  $('chu-giai-bd').insertAdjacentHTML('afterbegin', bieuTuong('tram-nuoc', false) + bieuTuong('thu-gom', false));
+  // Trang có thể mở ở mục khác, lúc đó khung rộng 0. Canh khi khung hiện ra và mỗi khi đổi bề rộng.
+  new ResizeObserver(() => {
+    const rong = $('khung-ban-do').clientWidth;
+    if (!rong || rong === rongCu) return;
+    rongCu = rong;
+    map.invalidateSize({ animate: false });
+    map.setMinZoom(0).setMaxBounds(null);
+    const z = map.getBoundsZoom(khungTruong, false, L.point(28, 28));
+    map.setMinZoom(z);
+    if (soDo) canhSoDo(); else canhTruong();
+    map.setMaxBounds(khungTruong.pad(.4));
+    xepCho(); // lần đầu, biểu tượng chỉ có mặt sau zoomend
+  }).observe($('khung-ban-do'));
+}
+const canhTruong = () => map.fitBounds(khungTruong, { paddingTopLeft: [3, 14], paddingBottomRight: [25, 14], animate: false }) /* lề phải chừa cho nhãn Cổng A */;
+
+function hienGhim() {
+  dangHien = [...hienGhim.cong];
+  const dat = (g, hien) => { if (hien) { g.addTo(map); dangHien.push(g); } else g.remove(); };
+  for (const [ma, g] of ghimDiem) {
+    const d = diem.find(x => x.ma === ma);
+    dat(g, !tat.has(d.nhom) && (soDo ? d.noiDat === soDo : !d.noiDat));
+  }
+  for (const g of ghimNoi.values()) dat(g, !soDo);
+  for (const g of lopPhu.getLayers()) if (g.xa) dangHien.push(g); // tên các tòa bên cạnh trong sơ đồ
+  xepCho();
+}
+
+/* Xếp chỗ bằng điểm ảnh, sau mỗi lần phóng hoặc bật tắt nhóm:
+   1. đẩy các biểu tượng quá sát nhau ra; 2. đặt hình thu nhỏ của trạm; 3. chọn phía đặt tên không đè lên thứ khác.
+   Tên không còn chỗ thì ẩn, phóng to sẽ hiện. ponytail: so từng cặp, đủ nhanh với khoảng 40 biểu tượng. */
+const KHOANG = 30; // tiêu chí là 28px giữa hai tâm, chừa 2px để làm tròn
+function xepCho() {
+  const z = map.getZoom();
+  if (z === undefined || !rongCu) return;
+  const xa = z < BD.zoomXa, may = matchMedia('(min-width: 800px)').matches;
+  $('khung-ban-do').classList.toggle('xa', xa);
+  const o = [], trong = map.getBounds(); // trong sơ đồ chỉ xét tên những tòa nằm trong khung
+  for (const g of dangHien) {
+    const el = g.getElement(), an = soDo && (g.dungYen || !g.batBuoc) ? !trong.contains(g.getLatLng()) : g.muc === 2 ? z < BD.zoomChiTiet : g.muc === 'may-tinh' && !may && z < BD.zoomChiTiet;
+    if (!el) continue;
+    el.hidden = an;
+    if (!an) { const goc = map.latLngToLayerPoint(g.getLatLng()); o.push({ g, el, goc, nho: !!el.querySelector('em'), r: xa ? g.xa : g.gan, x: goc.x, y: goc.y }); }
+  }
+  for (let lan = 0, dung = false; lan < 80 && !dung; lan++) {
+    dung = true;
+    for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) {
+      const a = o[i], b = o[j], cong = a.g.dungYen || b.g.dungYen, can = cong ? a.r + b.r + 4 : Math.max(KHOANG, a.r + b.r + 4) + (a.nho || b.nho ? 8 : 0);
+      const dx = b.x - a.x || .1, dy = b.y - a.y || .1, xaNhau = Math.hypot(dx, dy);
+      if (xaNhau >= can - .05 || (a.g.dungYen && b.g.dungYen) || !a.r || !b.r) continue;
+      dung = false;
+      const day = (can - xaNhau) / xaNhau, ta = a.g.dungYen ? 0 : b.g.dungYen ? 1 : .5;
+      a.x -= dx * day * ta; a.y -= dy * day * ta; b.x += dx * day * (1 - ta); b.y += dy * day * (1 - ta);
+    }
+  }
+  const vat = o.filter(v => v.r).map(v => [v.x - v.r, v.y - v.r, v.x + v.r, v.y + v.r, v]);
+  // Tên không ra ngoài bản vẽ; trong sơ đồ thì không ra ngoài khung, không chui dưới thanh tiêu đề và nút phóng to
+  const diemAnh = (x, y) => map.containerPointToLayerPoint([x, y]), { x: rong, y: cao } = map.getSize();
+  const bien = soDo ? L.bounds([diemAnh(6, $('thanh-bd').offsetHeight + 12), diemAnh(rong - 6, cao - 24)])
+    : L.bounds([map.latLngToLayerPoint(khungTruong.getNorthWest()).subtract([4, 8]), map.latLngToLayerPoint(khungTruong.getSouthEast()).add([25, 8])]);
+  if (soDo) { const a = diemAnh(rong - 60, cao - 100); vat.push([a.x, a.y, a.x + 60, a.y + 100, null]); }
+  const xau = ([x1, y1, x2, y2], bo) => vat.reduce((s, v) => v[4] === bo ? s
+    : s + Math.max(0, Math.min(x2, v[2]) - Math.max(x1, v[0]) + 2) * Math.max(0, Math.min(y2, v[3]) - Math.max(y1, v[1]) + 2), 0)
+    + 50 * (Math.max(0, bien.min.x - x1) + Math.max(0, x2 - bien.max.x) + Math.max(0, bien.min.y - y1) + Math.max(0, y2 - bien.max.y));
+  const chon = (cho, rong, cao, bo) => {
+    let tot = null;
+    for (const [x, y] of cho) {
+      const h = [x, y, x + rong, y + cao], s = xau(h, bo);
+      if (!tot || s < tot.s - .5) tot = { h, s };
+      if (s <= 0) break;
+    }
+    return tot;
+  };
+  const datTen = v => {
+    const t = v.el.querySelector('.ten');
+    if (!t) return;
+    t.hidden = false;
+    const w = t.offsetWidth, h = t.offsetHeight, { x, y } = v, r = v.r + (v.g.dungYen ? 0 : 3);
+    const cho = v.r ? [[x - w / 2, y + r], [x - w / 2, y - r - h], [x + r, y - h / 2], [x - r - w, y - h / 2],
+      ...[.2, .8, 0, 1].flatMap(k => [[x - w * k, y + r], [x - w * k, y - r - h]]),
+      ...[-1, 1].flatMap(k => [[x + r, y - h / 2 + k * h * .6], [x - r - w, y - h / 2 + k * h * .6]]),
+      ...(v.g.muc === 1 || v.g.batBuoc ? [[x - w / 2, y + r + 8], [x - w / 2, y - r - h - 8]] : [])] : [[x - w / 2, y - h / 2]];
+    const tot = chon(soDo ? cho : cho.map(([a, b]) => [Math.max(bien.min.x, Math.min(a, bien.max.x - w)), b]), w, h, v.g.dungYen ? v : undefined);
+    t.hidden = tot.s > 0 && !v.g.batBuoc;
+    if (t.hidden) return;
+    t.style.left = tot.h[0] - x + v.r + 'px'; t.style.top = tot.h[1] - y + v.r + 'px';
+    vat.push([...tot.h, null]);
+  };
+  for (const v of o) {
+    const c = v.r * 2, s = v.el.style;
+    s.width = s.height = c + 'px';
+    s.marginLeft = v.x - v.goc.x - v.r + 'px'; s.marginTop = v.y - v.goc.y - v.r + 'px';
+    v.g.options.icon.options.popupAnchor = [v.x - v.goc.x, v.y - v.goc.y - v.r + 6];
+    if (v.g.isPopupOpen()) v.g.getPopup().update();
+  }
+  // Thứ tự giành chỗ: nhãn cổng, tên trạm trong sơ đồ, nơi có trạm mẫu, hình thu nhỏ, nơi còn lại, nơi chỉ hiện khi phóng to
+  const bac = v => v.g.dungYen ? 0 : v.g.batBuoc ? 1 : v.nho ? 2 : v.g.muc === 2 ? 4 : 3;
+  o.sort((a, b) => bac(a) - bac(b));
+  o.filter(v => bac(v) < 3).forEach(datTen);
+  for (const v of o) {
+    for (const em of v.el.querySelectorAll('em')) {
+      em.hidden = tat.has(em.dataset.nhom);
+      if (em.hidden) continue;
+      const w = xa ? 16 : 20, k = v.r + w * .4;
+      // Góc quanh biểu tượng, ưu tiên hai góc trên rồi hai góc dưới
+      const { h } = chon([-45, -135, 45, 135, 0, 180, -90, -20, -160, -70, -110, 20, 160, 70, 110, 90].map(g => g * Math.PI / 180)
+        .map(g => [v.x + k * Math.cos(g) - w / 2, v.y + k * Math.sin(g) - w / 2]), w, w, v);
+      em.style.left = h[0] - v.x + v.r + 'px'; em.style.top = h[1] - v.y + v.r + 'px'; em.style.width = em.style.height = w + 'px';
+      vat.push([...h, null]);
+    }
+  }
+  o.filter(v => bac(v) >= 3).forEach(datTen);
+}
+
+/* Sơ đồ: khung nhìn phóng to tòa nhà của một nơi. Chưa có sơ đồ tầng hay phòng nào được công khai nên không vẽ. */
+function moSoDo(ma) {
+  const n = noiCua(ma), coTram = tramCua(ma).length;
+  map.closePopup();
+  soDo = ma;
+  lopPhu.clearLayers();
+  for (const x of V.lop) if (x.u === ma) x.c.forEach(c => L.polygon(c, { color: '#12492f', weight: 3, fill: false, interactive: false }).addTo(lopPhu));
+  for (const k of V.noi) if (k.ma !== ma) taoGhim(k, '', null, { ten: thoat(k.ngan), lop: 'ten-nha', xa: .01, gan: 0 }).addTo(lopPhu);
+  datThanh(`<button type="button" class="ve" data-dong aria-label="Về bản đồ toàn trường">←</button><div><b>${thoat(n.ten)}</b>
+    <small>${n.coToa ? 'Hình tòa nhà theo OpenStreetMap.' : 'Bản đồ gốc chỉ có một điểm ghi tên, chưa rõ gồm những tòa nào.'} ${coTram ? 'Trạm ở đây là minh họa, chưa có thật.' : 'Bản demo chưa có tiện ích xanh ở đây.'}</small></div>`);
+  hienGhim();
+  canhSoDo();
+  xepCho();
+}
+function canhSoDo() {
+  const n = noiCua(soDo), k = n.coToa ? L.latLngBounds([]) : L.latLng(n.viDo, n.kinhDo).toBounds(120);
+  for (const x of V.lop) if (x.u === soDo) k.extend(L.polygon(x.c).getBounds());
+  for (const d of tramCua(soDo)) k.extend([d.viDo, d.kinhDo]);
+  map.fitBounds(k, { paddingTopLeft: [44, $('thanh-bd').offsetHeight + 40], paddingBottomRight: [44, 52], maxZoom: 19.5, animate: false });
+}
+function datThanh(html) {
+  $('thanh-bd').innerHTML = html;
+  $('thanh-bd').hidden = !html;
+}
+function veTruong() {
+  soDo = null;
+  lopPhu.clearLayers();
+  datThanh('');
+  hienGhim();
+  canhTruong();
 }
 
 async function moBanDo() {
   $('loc').innerHTML = NHOM.map(n => `<button type="button" aria-pressed="true" data-nhom="${n.ma}">${bieuTuong(n.ma)}${n.ten}</button>`).join('');
+  const taiHinh = docJson('du-lieu/ban-do.json').catch(e => { console.error(e); return null; }); // thiếu hình thì vẫn còn danh sách
   try { diem = [...await docJson('du-lieu/dia-diem.json'), loiVaoKienThuc]; }
   catch (e) {
     console.error(e);
     $('danh-sach').innerHTML = '<li>Chưa tải được danh sách địa điểm. Kiểm tra mạng rồi tải lại trang.</li>';
+    diem = [];
     return;
   }
-  try { taoBanDo(); } catch (e) { console.error(e); $('loi-nen').hidden = false; }
+  veDiem();
+  try {
+    V = await taiHinh;
+    if (!V) throw new Error('Không có hình bản đồ');
+    taoBanDo();
+  } catch (e) {
+    console.error(e);
+    map = null; ghimDiem = new Map();
+    $('bao-ban-do').hidden = true;
+    $('loi-nen').hidden = false;
+  }
   veDiem();
 }
 $('loc').onclick = e => {
@@ -84,10 +297,18 @@ $('loc').onclick = e => {
   nut.setAttribute('aria-pressed', !tat.has(ma));
   veDiem();
 };
+$('bao-ban-do').onclick = e => {
+  const nut = e.target.closest('button');
+  if (nut?.dataset.soDo) moSoDo(nut.dataset.soDo);
+  else if (nut && 'dong' in nut.dataset) veTruong();
+};
 $('danh-sach').onclick = e => {
-  const g = ghim.get(e.target.dataset.xem);
+  const g = ghimDiem.get(e.target.dataset.xem);
   if (!g) return;
-  $('khung-ban-do').scrollIntoView({ block: 'center' });
+  const { noiDat } = diem.find(d => d.ma === e.target.dataset.xem);
+  $('bao-ban-do').scrollIntoView({ block: 'center' });
+  if (noiDat) { moSoDo(noiDat); return; }
+  if (soDo) veTruong();
   map.setView(g.getLatLng(), Math.max(map.getZoom(), 17), { animate: false });
   g.openPopup();
 };
@@ -132,7 +353,6 @@ function hien() {
   if (muc === 'tich-diem') TichDiem.mo(checkin ? { checkin } : quan ? { quan } : {}); else TichDiem.dong();
   if (muc === 'thong-ke') ThongKe.mo(); else ThongKe.dong();
   if (muc === 'kien-thuc') veKienThuc(ts.get('the'));
-  if (muc === 'ban-do') map?.invalidateSize();
 }
 function denTrang(diaChi) {
   history.pushState(null, '', diaChi);

@@ -1,4 +1,5 @@
-// Tạo du-lieu/dia-diem.json và sql/02-nap-du-lieu.sql từ hai file CSV trong ../06-du-lieu.
+// Tạo du-lieu/dia-diem.json, phần noi trong du-lieu/ban-do.json và sql/02-nap-du-lieu.sql từ ba file CSV trong ../06-du-lieu.
+// Hình vẽ trong ban-do.json giữ nguyên, chỉ thay danh sách nơi lấy từ noi-tren-ban-do.csv.
 // CSV chưa có dòng nào thì dùng file mẫu cùng tên có đuôi -mau trong thư mục này.
 // Chạy: node cong-cu/tao-du-lieu.mjs          Tự kiểm tra: node cong-cu/tao-du-lieu.mjs --thu
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -29,7 +30,30 @@ function docCsv(buf) {
   return than.filter(d => d.some(Boolean)).map(d => Object.fromEntries(cot.map((c, i) => [c, d[i] ?? ''])));
 }
 
-function chuyen(hang) {
+const so = s => (s ? Number(s.replace(',', '.')) : null);
+const ngoaiCanTho = (viDo, kinhDo) => !(viDo > 9.8 && viDo < 10.3 && kinhDo > 105.4 && kinhDo < 106);
+
+// coHinh: các mã có hình tòa nhà trong ban-do.json. Chỉ nơi ghi "chua ro toa" mới được thiếu hình.
+function chuyenNoi(hang, coHinh) {
+  const loi = [], daCo = new Set();
+  const kq = hang.map((h, i) => {
+    const bao = l => loi.push(`Nơi thứ ${i + 1} (${h.ma || 'chưa có mã'}): ${l}`);
+    for (const c of ['ma', 'ten', 'ten_ngan', 'vi_tri_mo_ta', 'nguon']) if (!h[c]) bao(`thiếu ${c}`);
+    if (daCo.has(h.ma)) bao('trùng mã');
+    daCo.add(h.ma);
+    if (!['don-vi', 'noi-chung'].includes(h.loai)) bao(`loại "${h.loai}" không đúng, phải là don-vi hoặc noi-chung`);
+    if (!['0', '1', '2'].includes(h.muc)) bao('mức hiện phải là 0, 1 hoặc 2');
+    const viDo = so(h.vi_do), kinhDo = so(h.kinh_do);
+    if (ngoaiCanTho(viDo, kinhDo)) bao('thiếu tọa độ hoặc tọa độ nằm ngoài Cần Thơ');
+    const coToa = coHinh.has(h.ma);
+    if (!coToa && !/chua ro toa/.test(h.osm)) bao('không có hình tòa nhà trong ban-do.json');
+    return { ma: h.ma, loai: h.loai, ten: h.ten, ngan: h.ten_ngan, hinh: h.hinh, muc: +h.muc, viDo, kinhDo, viTri: h.vi_tri_mo_ta, nguon: h.nguon, coToa };
+  });
+  if (loi.length) throw new Error(loi.join('\n'));
+  return kq;
+}
+
+function chuyen(hang, maNoi) {
   const loi = [], daCo = new Set();
   const kq = hang.map((h, i) => {
     const bao = l => loi.push(`Địa điểm thứ ${i + 1} (${h.ma || 'chưa có mã'}): ${l}`);
@@ -38,28 +62,34 @@ function chuyen(hang) {
     daCo.add(h.ma);
     if (!NHOM.includes(h.nhom)) bao(`nhóm "${h.nhom}" không đúng, phải là ${NHOM.join(', ')}`);
     if (!h.ten) bao('thiếu tên');
-    const so = s => (s ? Number(s.replace(',', '.')) : null);
+    if (h.noi_dat && !maNoi.has(h.noi_dat)) bao(`noi_dat "${h.noi_dat}" không có trong noi-tren-ban-do.csv`);
     let viDo = so(h.vi_do), kinhDo = so(h.kinh_do);
     if (viDo === null || kinhDo === null) {
       console.warn(`Lưu ý: ${h.ma} chưa đủ tọa độ, chỉ hiện trong danh sách.`);
       viDo = kinhDo = null;
-    } else if (!(viDo > 9.8 && viDo < 10.3 && kinhDo > 105.4 && kinhDo < 106)) bao('tọa độ nằm ngoài Cần Thơ, xem lại có bị đảo cột không');
+    } else if (ngoaiCanTho(viDo, kinhDo)) bao('tọa độ nằm ngoài Cần Thơ, xem lại có bị đảo cột không');
     return { ma: h.ma, nhom: h.nhom, ten: h.ten, viTri: h.vi_tri_mo_ta, viDo, kinhDo,
-      noiDung: h.noi_dung_tien_ich, gio: h.gio_hoat_dong, daXacMinh: h.da_xac_minh.toLowerCase() === 'co' };
+      noiDung: h.noi_dung_tien_ich, gio: h.gio_hoat_dong, daXacMinh: h.da_xac_minh.toLowerCase() === 'co', noiDat: h.noi_dat || '' };
   });
   if (loi.length) throw new Error(loi.join('\n'));
   return kq;
 }
 
 if (process.argv.includes('--thu')) {
-  const cot = 'ma;nhom;ten;vi_tri_mo_ta;vi_do;kinh_do;noi_dung_tien_ich;gio_hoat_dong;da_xac_minh';
-  const doc = s => chuyen(docCsv(Buffer.from('\ufeff' + cot + '\r\n' + s)));
+  const cot = 'ma;nhom;ten;vi_tri_mo_ta;vi_do;kinh_do;noi_dung_tien_ich;gio_hoat_dong;da_xac_minh;noi_dat';
+  const doc = s => chuyen(docCsv(Buffer.from('\ufeff' + cot + '\r\n' + s)), new Set(['NN']));
   const [a, b] = doc('A;can-tin;"Quán ""X""; tầng 1";;10,03;105,77;;;co\r\nB;thu-gom;Y;;;;;;\r\n');
   assert.deepEqual([a.ten, a.viDo, a.daXacMinh], ['Quán "X"; tầng 1', 10.03, true]);
   assert.deepEqual([b.viDo, b.daXacMinh], [null, false]);
   assert.throws(() => doc('A;sai;X;;;;;;'), /nhóm/);
   assert.throws(() => doc('A;can-tin;X;;105.77;10.03;;;'), /đảo cột/);
   assert.throws(() => doc('A;can-tin;X;;;;;;\nA;can-tin;Y;;;;;;'), /trùng mã/);
+  assert.deepEqual([a.noiDat, doc('A;tram-nuoc;X;;;;;;;NN')[0].noiDat], ['', 'NN']);
+  assert.throws(() => doc('A;tram-nuoc;X;;;;;;;NNGU'), /noi_dat "NNGU" không có/);
+  const noi = { ma: 'KT', loai: 'don-vi', ten: 'X', ten_ngan: 'X', hinh: 'nha', muc: '1', vi_do: '10.03', kinh_do: '105.77', osm: 'r1', vi_tri_mo_ta: 'X', nguon: 'X' };
+  assert.equal(chuyenNoi([noi], new Set(['KT']))[0].coToa, true);
+  assert.throws(() => chuyenNoi([noi], new Set()), /không có hình tòa nhà/);
+  assert.throws(() => chuyenNoi([noi, noi], new Set(['KT'])), /trùng mã/);
   assert.throws(() => docCsv(Buffer.from([0x6d, 0xe1, 0x0a])), /UTF-8/);
   console.log('Tự kiểm tra: ĐẠT');
 } else {
@@ -71,7 +101,10 @@ if (process.argv.includes('--thu')) {
     console.log(`${ten}: ${hang.length} dòng từ ${nguon}`);
     return { hang, laMau };
   };
-  const diem = chuyen(doc('dia-diem').hang);
+  const banDo = JSON.parse(readFileSync(new URL('du-lieu/ban-do.json', goc)));
+  delete banDo.donVi;
+  banDo.noi = chuyenNoi(doc('noi-tren-ban-do').hang, new Set(banDo.lop.map(l => l.u)));
+  const diem = chuyen(doc('dia-diem').hang, new Set(banDo.noi.map(n => n.ma)));
   const donVi = doc('khoa-toa-nha');
   if (donVi.hang.some(d => !d.ma || !d.ten)) throw new Error('khoa-toa-nha.csv có dòng thiếu mã hoặc tên');
   // Tạm chọn lọc theo Khoa. Chưa có dòng khoa nào thì dùng hết danh sách.
@@ -80,6 +113,7 @@ if (process.argv.includes('--thu')) {
   const quet = diem.filter(d => ['can-tin', 'hoat-dong'].includes(d.nhom));
 
   writeFileSync(new URL('du-lieu/dia-diem.json', goc), JSON.stringify(diem, null, 2) + '\n');
+  writeFileSync(new URL('du-lieu/ban-do.json', goc), JSON.stringify(banDo) + '\n');
   const q = s => `'${String(s).replaceAll("'", "''")}'`;
   writeFileSync(new URL('sql/02-nap-du-lieu.sql', goc), `-- File sinh tự động bằng cong-cu/tao-du-lieu.mjs, đừng sửa tay. Chạy sau 01, chạy lại được.
 -- Đơn vị và điểm không còn trong danh sách thì ngừng dùng, không xóa, để giữ lượt đã ghi.

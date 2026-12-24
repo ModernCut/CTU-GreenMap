@@ -8,7 +8,7 @@
 <title>CTU GreenMap</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path fill='%2317663a' d='M20 2C10 2 4 9.2 4 17.5C4 28 20 39 20 39S36 28 36 17.5C36 9.2 30 2 20 2Z'/><path fill='%23c5e36b' d='M12 24C11 14 18 9.5 28 9.5C28.5 19 23.5 25.5 14.5 24.5Z'/></svg>">
 <link rel="stylesheet" href="thu-vien/leaflet-1.9.4/leaflet.css">
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
 <p class="dai-demo">Bản demo, có dữ liệu minh họa</p>
@@ -27,7 +27,11 @@
     <div id="loc" role="group" aria-label="Bật tắt nhóm địa điểm"></div>
     <div class="hai-cot">
       <div>
-        <div id="khung-ban-do"></div>
+        <div id="bao-ban-do">
+          <div id="khung-ban-do"></div>
+          <div id="thanh-bd" hidden></div>
+          <p id="chu-giai-bd">Hình nhỏ cạnh tên nơi: trạm minh họa, chưa có thật</p>
+        </div>
         <p id="loi-nen" class="bao" role="status" hidden>Nền bản đồ chưa tải được. Bạn vẫn dùng được danh sách địa điểm.</p>
       </div>
       <div>
@@ -43,10 +47,10 @@
 <noscript>Trang cần JavaScript để hiện bản đồ. Hãy bật JavaScript rồi tải lại.</noscript>
 <script src="thu-vien/leaflet-1.9.4/leaflet.js"></script>
 <script src="thu-vien/supabase-js-2.121.0/supabase.js"></script>
-<script src="js/cau-hinh.js?v=4"></script>
-<script src="js/chung.js?v=4"></script>
-<script src="js/tich-diem.js?v=4"></script>
-<script src="js/thong-ke.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/cau-hinh.js?v=5"></script>
+<script src="js/chung.js?v=5"></script>
+<script src="js/tich-diem.js?v=5"></script>
+<script src="js/thong-ke.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
