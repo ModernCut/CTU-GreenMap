@@ -23,13 +23,13 @@ function bieuTuong(nhom, daXacMinh = true) {
 /* Bản đồ và danh sách. Hai danh sách tra riêng: diem (dia-diem.json) và V.noi (ban-do.json).
    Không gộp theo mã, vì KT vừa là Trường Kinh tế vừa là lối vào kho kiến thức. */
 let diem = [], map = null, V = null;
-let soDo = null, rongCu = 0;      // mã nơi đang mở sơ đồ; bề rộng khung lần canh gần nhất
+let soDo = null, tuyen = null, rongCu = 0; // mã nơi đang mở sơ đồ; đường đang vẽ; bề rộng khung lần canh gần nhất
 let ghimDiem = new Map(), ghimNoi = new Map(), dangHien = [], lopPhu, khungTruong;
 const tat = new Set();
 const noiCua = ma => V?.noi.find(n => n.ma === ma);
 const tramCua = ma => diem.filter(d => d.noiDat === ma);
 const linkGoogle = n => `<a class="google" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${n.viDo},${n.kinhDo}&travelmode=walking">Mở Google Maps từ chỗ bạn đứng</a>`;
-const nutNoi = n => `${linkGoogle(n)}<div class="nut-noi"><button type="button" class="nut" data-so-do="${n.ma}">Xem sơ đồ</button></div>`;
+const nutNoi = n => `<div class="nut-noi"><button type="button" class="nut" data-duong="${n.ma}">Chỉ đường</button><button type="button" class="nut" data-so-do="${n.ma}">Xem sơ đồ</button></div>`;
 
 // n: địa điểm chung trùng chỗ với điểm hoạt động (Hội trường Rùa, Văn phòng Đoàn - Hội), nếu có
 function htmlDiem(d, n) {
@@ -98,7 +98,7 @@ function taoBanDo() {
   for (const x of nha) x.c.forEach(c => to(c, MAU[loaiNha(x)], { stroke: true, weight: 1, color: { 'don-vi': '#c46a3c', 'noi-chung': '#b98f2c', nha: '#cdbf9b' }[loaiNha(x)] }));
   lopPhu = L.layerGroup().addTo(map);
 
-  const cong = V.cong.map(c => taoGhim(c, '', null, { ten: c.ten, lop: 'cong', xa: 5, gan: 6, batBuoc: true, dungYen: true }).addTo(map));
+  const cong = V.cong.map(c => Object.assign(taoGhim(c, '', null, { ten: c.ten, lop: 'cong', xa: 5, gan: 6, batBuoc: true, dungYen: true }), { cong: c.ma }));
   for (const n of V.noi) {
     if (!n.muc) continue; // mức 0: đã có biểu tượng hoạt động ở đó
     ghimNoi.set(n.ma, taoGhim(n, `<i><svg viewBox="0 0 24 24" aria-hidden="true">${HINH_NOI[n.hinh] ?? HINH_NOI.nha}</svg></i>`
@@ -129,21 +129,23 @@ function taoBanDo() {
     map.setMinZoom(0).setMaxBounds(null);
     const z = map.getBoundsZoom(khungTruong, false, L.point(28, 28));
     map.setMinZoom(z);
-    if (soDo) canhSoDo(); else canhTruong();
+    (tuyen ? canhTuyen : soDo ? canhSoDo : canhTruong)();
     map.setMaxBounds(khungTruong.pad(.4));
     xepCho(); // lần đầu, biểu tượng chỉ có mặt sau zoomend
   }).observe($('khung-ban-do'));
+  document.fonts.addEventListener('loadingdone', xepCho); // phông về sau thì bề rộng tên đổi
 }
 const canhTruong = () => map.fitBounds(khungTruong, { paddingTopLeft: [3, 14], paddingBottomRight: [25, 14], animate: false }) /* lề phải chừa cho nhãn Cổng A */;
 
 function hienGhim() {
-  dangHien = [...hienGhim.cong];
+  dangHien = [];
   const dat = (g, hien) => { if (hien) { g.addTo(map); dangHien.push(g); } else g.remove(); };
+  for (const g of hienGhim.cong) dat(g, !tuyen || g.cong === tuyen.cong);
   for (const [ma, g] of ghimDiem) {
     const d = diem.find(x => x.ma === ma);
-    dat(g, !tat.has(d.nhom) && (soDo ? d.noiDat === soDo : !d.noiDat));
+    dat(g, !tat.has(d.nhom) && (tuyen ? BD.trungNoi[ma] === tuyen.ma : soDo ? d.noiDat === soDo : !d.noiDat));
   }
-  for (const g of ghimNoi.values()) dat(g, !soDo);
+  for (const [ma, g] of ghimNoi) dat(g, tuyen ? ma === tuyen.ma : !soDo);
   for (const g of lopPhu.getLayers()) if (g.xa) dangHien.push(g); // tên các tòa bên cạnh trong sơ đồ
   xepCho();
 }
@@ -159,7 +161,7 @@ function xepCho() {
   $('khung-ban-do').classList.toggle('xa', xa);
   const o = [], trong = map.getBounds(); // trong sơ đồ chỉ xét tên những tòa nằm trong khung
   for (const g of dangHien) {
-    const el = g.getElement(), an = soDo && (g.dungYen || !g.batBuoc) ? !trong.contains(g.getLatLng()) : g.muc === 2 ? z < BD.zoomChiTiet : g.muc === 'may-tinh' && !may && z < BD.zoomChiTiet;
+    const el = g.getElement(), an = tuyen ? false : soDo && (g.dungYen || !g.batBuoc) ? !trong.contains(g.getLatLng()) : g.muc === 2 ? z < BD.zoomChiTiet : g.muc === 'may-tinh' && !may && z < BD.zoomChiTiet;
     if (!el) continue;
     el.hidden = an;
     if (!an) { const goc = map.latLngToLayerPoint(g.getLatLng()); o.push({ g, el, goc, nho: !!el.querySelector('em'), r: xa ? g.xa : g.gan, x: goc.x, y: goc.y }); }
@@ -176,11 +178,15 @@ function xepCho() {
     }
   }
   const vat = o.filter(v => v.r).map(v => [v.x - v.r, v.y - v.r, v.x + v.r, v.y + v.r, v]);
-  // Tên không ra ngoài bản vẽ; trong sơ đồ thì không ra ngoài khung, không chui dưới thanh tiêu đề và nút phóng to
+  // Tên không ra ngoài bản vẽ; trong sơ đồ và chỉ đường thì không ra ngoài khung, không chui dưới thanh tiêu đề và nút phóng to
   const diemAnh = (x, y) => map.containerPointToLayerPoint([x, y]), { x: rong, y: cao } = map.getSize();
-  const bien = soDo ? L.bounds([diemAnh(6, $('thanh-bd').offsetHeight + 12), diemAnh(rong - 6, cao - 24)])
+  const bien = soDo || tuyen ? L.bounds([diemAnh(6, $('thanh-bd').offsetHeight + 12), diemAnh(rong - 6, cao - 24)])
     : L.bounds([map.latLngToLayerPoint(khungTruong.getNorthWest()).subtract([4, 8]), map.latLngToLayerPoint(khungTruong.getSouthEast()).add([25, 8])]);
-  if (soDo) { const a = diemAnh(rong - 60, cao - 100); vat.push([a.x, a.y, a.x + 60, a.y + 100, null]); }
+  if (soDo || tuyen) { const a = diemAnh(rong - 60, cao - 100); vat.push([a.x, a.y, a.x + 60, a.y + 100, null]); }
+  if (tuyen) { // tên nơi đến không che đoạn nét đứt vào tòa nhà
+    const [p, q] = [tuyen.qua.at(-1), tuyen.dich].map(d => map.latLngToLayerPoint(d));
+    vat.push([Math.min(p.x, q.x), Math.min(p.y, q.y), Math.max(p.x, q.x), Math.max(p.y, q.y), null]);
+  }
   const xau = ([x1, y1, x2, y2], bo) => vat.reduce((s, v) => v[4] === bo ? s
     : s + Math.max(0, Math.min(x2, v[2]) - Math.max(x1, v[0]) + 2) * Math.max(0, Math.min(y2, v[3]) - Math.max(y1, v[1]) + 2), 0)
     + 50 * (Math.max(0, bien.min.x - x1) + Math.max(0, x2 - bien.max.x) + Math.max(0, bien.min.y - y1) + Math.max(0, y2 - bien.max.y));
@@ -202,8 +208,8 @@ function xepCho() {
       ...[.2, .8, 0, 1].flatMap(k => [[x - w * k, y + r], [x - w * k, y - r - h]]),
       ...[-1, 1].flatMap(k => [[x + r, y - h / 2 + k * h * .6], [x - r - w, y - h / 2 + k * h * .6]]),
       ...(v.g.muc === 1 || v.g.batBuoc ? [[x - w / 2, y + r + 8], [x - w / 2, y - r - h - 8]] : [])] : [[x - w / 2, y - h / 2]];
-    const tot = chon(soDo ? cho : cho.map(([a, b]) => [Math.max(bien.min.x, Math.min(a, bien.max.x - w)), b]), w, h, v.g.dungYen ? v : undefined);
-    t.hidden = tot.s > 0 && !v.g.batBuoc;
+    const tot = chon(soDo || tuyen ? cho : cho.map(([a, b]) => [Math.max(bien.min.x, Math.min(a, bien.max.x - w)), b]), w, h, v.g.dungYen ? v : undefined);
+    t.hidden = tot.s > 0 && !v.g.batBuoc && !tuyen;
     if (t.hidden) return;
     t.style.left = tot.h[0] - x + v.r + 'px'; t.style.top = tot.h[1] - y + v.r + 'px';
     vat.push([...tot.h, null]);
@@ -238,6 +244,7 @@ function xepCho() {
 function moSoDo(ma) {
   const n = noiCua(ma), coTram = tramCua(ma).length;
   map.closePopup();
+  tuyen = null;
   soDo = ma;
   lopPhu.clearLayers();
   for (const x of V.lop) if (x.u === ma) x.c.forEach(c => L.polygon(c, { color: '#12492f', weight: 3, fill: false, interactive: false }).addTo(lopPhu));
@@ -259,12 +266,69 @@ function datThanh(html) {
   $('thanh-bd').hidden = !html;
 }
 function veTruong() {
-  soDo = null;
+  soDo = tuyen = null;
   lopPhu.clearLayers();
   datThanh('');
   hienGhim();
   canhTruong();
 }
+
+/* Chỉ đường: ngắn nhất theo đường nội bộ, tính ngay trên trình duyệt, không hỏi vị trí người dùng */
+const met = (a, b) => Math.hypot((a[0] - b[0]) * 110574, (a[1] - b[1]) * 109640); // mét trên 1 độ ở vĩ độ 10
+function timDuong(cong, noi) {
+  const { nut, canh } = V.doThi, N = [...nut], ke = nut.map(() => []);
+  const noiHai = (a, b, m) => { ke[a].push([b, m]); ke[b].push([a, m]); };
+  for (const c of canh) noiHai(...c);
+  const ghep = p => { // chân đường vuông góc trên đoạn gần nhất, không phải nút gần nhất
+    let g = null;
+    for (const [a, b] of canh) {
+      const A = nut[a], B = nut[b], x = (B[0] - A[0]) * 110574, y = (B[1] - A[1]) * 109640;
+      const k = Math.min(1, Math.max(0, ((p[0] - A[0]) * 110574 * x + (p[1] - A[1]) * 109640 * y) / (x * x + y * y || 1)));
+      const m = [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k], xa = met(m, p);
+      if (!g || xa < g.xa) g = { m, xa, a, b };
+    }
+    g.i = N.push(g.m) - 1; ke.push([]);
+    noiHai(g.i, g.a, met(g.m, nut[g.a])); noiHai(g.i, g.b, met(g.m, nut[g.b]));
+    return g;
+  };
+  const dau = ghep([cong.viDo, cong.kinhDo]), cuoi = ghep([noi.viDo, noi.kinhDo]);
+  if (dau.a === cuoi.a && dau.b === cuoi.b) noiHai(dau.i, cuoi.i, met(dau.m, cuoi.m));
+  // Dijkstra. ponytail: quét tìm nút gần nhất, đủ nhanh với khoảng 320 nút
+  const kc = N.map(() => Infinity), truoc = [], cho = new Set(N.keys());
+  kc[dau.i] = 0;
+  while (cho.size) {
+    let m = -1;
+    for (const i of cho) if (m < 0 || kc[i] < kc[m]) m = i;
+    if (m === cuoi.i || kc[m] === Infinity) break;
+    cho.delete(m);
+    for (const [v, w] of ke[m]) if (kc[m] + w < kc[v]) { kc[v] = kc[m] + w; truoc[v] = m; }
+  }
+  const diemQua = [];
+  for (let i = cuoi.i; i !== undefined; i = truoc[i]) diemQua.unshift(N[i]);
+  return { ma: noi.ma, cong: cong.ma, dai: kc[cuoi.i] + dau.xa + cuoi.xa, qua: [[cong.viDo, cong.kinhDo], ...diemQua], dich: [noi.viDo, noi.kinhDo] };
+}
+/* Chưa chọn cổng thì lấy cổng gần nhất, cũng là cổng ghi trong câu vị trí của thẻ */
+function chiDuong(ma, cong) {
+  const n = noiCua(ma);
+  map.closePopup();
+  soDo = null;
+  lopPhu.clearLayers();
+  tuyen = V.cong.filter(c => !cong || c.ma === cong).map(c => timDuong(c, n)).sort((a, b) => a.dai - b.dai)[0];
+  const ve = (d, o) => L.polyline(d, { interactive: false, lineCap: 'round', lineJoin: 'round', color: '#0f6f86', ...o }).addTo(lopPhu);
+  ve(tuyen.qua, { color: '#fff', weight: 10 });
+  ve(tuyen.qua, { weight: 5.5 });
+  ve([tuyen.qua.at(-1), tuyen.dich], { weight: 4, dashArray: '2 8' }); // từ đường vào tòa nhà, chưa rõ lối vào
+  const dai = Math.round(tuyen.dai / 10) * 10;
+  datThanh(`<button type="button" class="ve" data-dong aria-label="Về bản đồ toàn trường">←</button><div><b>Đến ${thoat(n.ten)}</b>
+    <small>Khoảng ${dai} m, ${Math.max(1, Math.round(dai / 75))} phút đi bộ. Đường tham khảo.</small>
+    <div class="chon-cong">Từ cổng ${V.cong.map(c => `<button type="button" data-cong="${c.ma}" aria-label="${thoat(c.ten)}" aria-pressed="${c.ma === tuyen.cong}">${c.ma}</button>`).join('')}</div>${linkGoogle(n)}</div>`);
+  hienGhim();
+  canhTuyen();
+  xepCho();
+  $('thanh-bd').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+}
+// Lề phải chừa nút phóng to, lề dưới chừa dòng ghi nguồn và nhãn cổng
+const canhTuyen = () => map.fitBounds(L.latLngBounds([...tuyen.qua, tuyen.dich]), { paddingTopLeft: [40, $('thanh-bd').offsetHeight + 46], paddingBottomRight: [70, 56], maxZoom: 18.5, animate: false });
 
 async function moBanDo() {
   $('loc').innerHTML = NHOM.map(n => `<button type="button" aria-pressed="true" data-nhom="${n.ma}">${bieuTuong(n.ma)}${n.ten}</button>`).join('');
@@ -300,6 +364,8 @@ $('loc').onclick = e => {
 $('bao-ban-do').onclick = e => {
   const nut = e.target.closest('button');
   if (nut?.dataset.soDo) moSoDo(nut.dataset.soDo);
+  else if (nut?.dataset.duong) chiDuong(nut.dataset.duong);
+  else if (nut?.dataset.cong) chiDuong(tuyen.ma, nut.dataset.cong);
   else if (nut && 'dong' in nut.dataset) veTruong();
 };
 $('danh-sach').onclick = e => {
@@ -308,7 +374,7 @@ $('danh-sach').onclick = e => {
   const { noiDat } = diem.find(d => d.ma === e.target.dataset.xem);
   $('bao-ban-do').scrollIntoView({ block: 'center' });
   if (noiDat) { moSoDo(noiDat); return; }
-  if (soDo) veTruong();
+  if (soDo || tuyen) veTruong();
   map.setView(g.getLatLng(), Math.max(map.getZoom(), 17), { animate: false });
   g.openPopup();
 };

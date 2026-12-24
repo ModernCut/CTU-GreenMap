@@ -59,6 +59,9 @@ main > section > h1 { display: flex; align-items: center; min-height: 74px; marg
 #thanh-bd .ve { flex: none; width: 44px; height: 44px; padding: 0; font: 600 22px/1 var(--phong); color: var(--rung); background: var(--nen-la); border: 0; border-radius: 22px; cursor: pointer; }
 #thanh-bd b { display: block; font-size: .9375rem; line-height: 1.35; color: var(--rung); }
 #thanh-bd small { display: block; font-size: .8125rem; line-height: 1.4; color: var(--mo); }
+.chon-cong { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .875rem; }
+.chon-cong button { width: 44px; height: 44px; font: 700 1rem var(--phong); color: var(--ho); background: #fff; border: 1.5px solid var(--ho); border-radius: 22px; cursor: pointer; }
+.chon-cong button[aria-pressed=true] { color: #fff; background: var(--ho); }
 .leaflet-container .leaflet-control-attribution { font-size: 11px; }
 .leaflet-control-attribution a { color: var(--xanh); }
 .leaflet-bar a { color: var(--rung); }
@@ -92,8 +95,7 @@ main > section > h1 { display: flex; align-items: center; min-height: 74px; marg
 .nhom { font-size: .875rem; font-weight: 600; color: var(--nhom, var(--mo)); }
 .toa-do { font-size: .8125rem; color: var(--mo); }
 .nhan { display: inline-block; margin-top: 4px; padding: 1px 8px; font-size: .8125rem; font-weight: 600; color: #4a3600; background: #fff4d1; border: 1.5px dashed #8a6a00; border-radius: 6px; }
-.google { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-.leaflet-container .google { color: var(--xanh); }
+.google { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .875rem; }
 .nut-noi { display: flex; gap: 8px; }
 .nut-noi .nut { min-height: 44px; margin-top: 4px; padding: 8px; font-size: .9375rem; }
 #danh-sach { list-style: none; margin: 0; padding: 0; }
