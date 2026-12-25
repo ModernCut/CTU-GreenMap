@@ -23,7 +23,6 @@ function bieuTuong(nhom, daXacMinh = true) {
 /* Bản đồ và danh sách. Hai danh sách tra riêng: diem (dia-diem.json) và V.noi (ban-do.json).
    Không gộp theo mã, vì KT vừa là Trường Kinh tế vừa là lối vào kho kiến thức. */
 let diem = [], map = null, V = null;
-let khungNha = null; // khung nhìn ở mức toàn khu
 let soDo = null, tuyen = null, rongCu = 0; // mã nơi đang mở sơ đồ; đường đang vẽ; bề rộng khung lần canh gần nhất
 let ghimDiem = new Map(), ghimNoi = new Map(), dangHien = [], lopPhu, khungTruong;
 const tat = new Set();
@@ -63,16 +62,13 @@ function veDiem() {
 }
 
 const MAU = {
-  co: '#bfe3a8', ruong: '#d3e6a2', san: '#8fcf9b', nuoc: '#4a9cc9', nha: '#fbf6e6', 'don-vi': '#f0a070', 'noi-chung': '#f2cf72'
+  co: '#bfe3a8', ruong: '#d3e6a2', san: '#8fcf9b', nuoc: '#7cc8d8', nha: '#fbf6e6', 'don-vi': '#f0a070', 'noi-chung': '#f2cf72'
 };
 const HINH_NOI = {
   nha: '<path d="M3 10 12 4l9 6M5 10v9h14v-9M9.5 19v-5h5v5"/>', sach: '<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2ZM12 6v14"/>',
   tt: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/>', giuong: '<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/>',
   hoc: '<path d="M3 9.5 12 5l9 4.5-9 4.5ZM7 12v4.5c3 2 7 2 10 0V12"/>', yte: '<path d="M12 5v14M5 12h14"/>'
 };
-
-// Cổng trường: hai trụ, mái ngang, hai cánh cửa mở
-const HINH_CONG = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7.5 12 3l10 4.5M4.5 8v13M19.5 8v13M4.5 10.5h15M8 21v-7l-3.5-1.5M16 21v-7l3.5-1.5"/></svg></i>';
 
 /* Mỗi biểu tượng khai báo cỡ xa/gần (nửa bề rộng, px) và mức hiện; vị trí cuối do xepCho() quyết định */
 function taoGhim(o, html, the, { ten = '', lop = '', xa, gan, muc = 1, batBuoc = false, dungYen = false }) {
@@ -85,17 +81,13 @@ function taoGhim(o, html, the, { ten = '', lop = '', xa, gan, muc = 1, batBuoc =
 }
 
 function taoBanDo() {
-  map = L.map('khung-ban-do', { zoomSnap: .05, zoomDelta: .75, renderer: L.svg({ padding: .6 }), maxZoom: BD.zoomToiDa, zoomControl: false, maxBoundsViscosity: .9 });
+  map = L.map('khung-ban-do', { zoomSnap: .05, zoomDelta: .75, renderer: L.svg({ padding: .6 }), maxZoom: BD.zoomToiDa, zoomControl: false });
   L.control.zoom({ position: 'bottomright', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(map);
   map.attributionControl.setPrefix(false).setPosition('bottomleft').addAttribution(BD.ghiNguon);
   const to = (c, mau, them) => L.polygon(c, { stroke: false, fillColor: mau, fillOpacity: 1, interactive: false, ...them }).addTo(map);
-  // Chiếc xuồng là một phần của bản vẽ: đi theo bản đồ, nằm dưới lớp đất nên không đè lên nhà hay tên
-  const o = L.polygon(V.ranh).getBounds(), tai = (x, y) => [o.getNorth() - y * (o.getNorth() - o.getSouth()), o.getWest() + x * (o.getEast() - o.getWest())];
-  L.svgOverlay($('xuong'), [tai(.03, .08), tai(.3, .23)], { pane: 'tilePane' }).addTo(map);
   const theo = (...l) => V.lop.filter(x => l.includes(x.l));
-  to(V.ranh.map(p => [p[0] - .00022, p[1] + .00006]), '#4f9fb8');
-  to(V.ranh.map(p => [p[0] - .00012, p[1] + .00003]), '#c79a5b');
-  khungTruong = to(V.ranh, '#d9efb8', { stroke: true, color: '#fff', weight: 2.5 }).getBounds();
+  to(V.ranh.map(p => [p[0] - .00009, p[1] + .00003]), '#a9cdb3');
+  khungTruong = to(V.ranh, '#dff0d3', { stroke: true, color: '#fff', weight: 3 }).getBounds();
   for (const x of theo('co', 'ruong', 'san', 'nuoc')) x.c.forEach(c => to(c, MAU[x.l]));
   for (const x of theo('muong')) L.polyline(x.c, { color: MAU.nuoc, weight: 3, interactive: false }).addTo(map);
   const duong = [];
@@ -107,7 +99,7 @@ function taoBanDo() {
   for (const x of nha) x.c.forEach(c => to(c, MAU[loaiNha(x)], { stroke: true, weight: 1, color: { 'don-vi': '#c46a3c', 'noi-chung': '#b98f2c', nha: '#cdbf9b' }[loaiNha(x)] }));
   lopPhu = L.layerGroup().addTo(map);
 
-  const cong = V.cong.map(c => Object.assign(taoGhim(c, HINH_CONG, null, { ten: c.ten, lop: 'cong', xa: 10, gan: 13, batBuoc: true, dungYen: true }), { cong: c.ma }));
+  const cong = V.cong.map(c => Object.assign(taoGhim(c, '', null, { ten: c.ten, lop: 'cong', xa: 5, gan: 6, batBuoc: true, dungYen: true }), { cong: c.ma }));
   for (const n of V.noi) {
     if (!n.muc) continue; // mức 0: đã có biểu tượng hoạt động ở đó
     ghimNoi.set(n.ma, taoGhim(n, `<i><svg viewBox="0 0 24 24" aria-hidden="true">${HINH_NOI[n.hinh] ?? HINH_NOI.nha}</svg></i>`
@@ -126,18 +118,13 @@ function taoBanDo() {
   map.on('zoomend', () => {
     const k = 2 ** (map.getZoom() - 17.5);
     for (const [p, w, them] of duong) p.setStyle({ weight: Math.max(1.4, w * k) + them * Math.min(1, k) });
-    $('bao-ban-do').classList.toggle('phong-to', map.getZoom() > map.getMinZoom() + .01);
     xepCho();
   });
-  // Mở thẻ thì bản đồ tự trượt cho đủ thẻ: thả giới hạn kéo trong lúc trượt rồi khóa lại ở chỗ mới.
-  let hen;
-  map.on('autopanstart', () => { map.setMaxBounds(null); clearTimeout(hen); hen = setTimeout(khoaKeo, 350); });
-  // Đang ở mức toàn khu mà đóng thẻ thì canh lại toàn khu. Đang phóng to thì chỉ khóa lại giới hạn kéo.
+  // Màn hình hẹp, đang ở mức toàn khu: mở thẻ làm bản đồ trượt đi, nên đóng thẻ thì canh lại toàn khu.
   // Chờ hết lượt bấm, vì bấm sang nơi khác, mở sơ đồ hay chỉ đường cũng đóng thẻ cũ trước.
   map.on('popupclose', () => setTimeout(() => {
     const conThe = [...ghimDiem.values(), ...ghimNoi.values()].some(g => g.isPopupOpen());
-    if (conThe || soDo || tuyen) return;
-    if (map.getZoom() <= map.getMinZoom() + .01) canhTruong(); else khoaKeo();
+    if (!conThe && !soDo && !tuyen && map.getZoom() <= map.getMinZoom() + .01 && !matchMedia('(min-width: 800px)').matches) canhTruong();
   }, 300)); // bản đồ còn trượt 0,25 giây sau khi mở thẻ, canh lúc đó sẽ bị kéo lệch
   $('chu-giai-bd').insertAdjacentHTML('afterbegin', bieuTuong('tram-nuoc', false) + bieuTuong('thu-gom', false));
   // Trang có thể mở ở mục khác, lúc đó khung rộng 0. Canh khi khung hiện ra và mỗi khi đổi bề rộng.
@@ -146,22 +133,16 @@ function taoBanDo() {
     if (!rong || rong === rongCu) return;
     rongCu = rong;
     map.invalidateSize({ animate: false });
-    map.setMaxBounds(null).setMinZoom(0);
+    map.setMinZoom(0).setMaxBounds(null);
     const z = map.getBoundsZoom(khungTruong, false, L.point(28, 28));
     map.setMinZoom(z);
-    canhTruong();
-    if (tuyen) canhTuyen(); else if (soDo) canhSoDo();
+    (tuyen ? canhTuyen : soDo ? canhSoDo : canhTruong)();
+    map.setMaxBounds(khungTruong.pad(1));
     xepCho(); // lần đầu, biểu tượng chỉ có mặt sau zoomend
   }).observe($('khung-ban-do'));
   document.fonts.addEventListener('loadingdone', xepCho); // phông về sau thì bề rộng tên đổi
 }
-// Chỉ kéo được trong phần nhìn thấy ở mức toàn khu, cộng khung nhìn mà trang vừa tự canh. Kéo quá thì bản đồ tự về.
-const khoaKeo = () => { khungNha ??= map.getBounds(); map.setMaxBounds(map.getBounds().extend(khungNha)); };
-const canh = (vung, chon) => { map.setMaxBounds(null).fitBounds(vung, { animate: false, ...chon }); khoaKeo(); };
-const canhTruong = () => {
-  khungNha = null;
-  canh(khungTruong, { paddingTopLeft: [3, 14], paddingBottomRight: [25, 14] }); // lề phải chừa cho nhãn Cổng A
-};
+const canhTruong = () => map.fitBounds(khungTruong, { paddingTopLeft: [3, 14], paddingBottomRight: [25, 14], animate: false }) /* lề phải chừa cho nhãn Cổng A */;
 
 function hienGhim() {
   dangHien = [];
@@ -206,7 +187,7 @@ function xepCho() {
   const vat = o.filter(v => v.r).map(v => [v.x - v.r, v.y - v.r, v.x + v.r, v.y + v.r, v]);
   // Tên không ra ngoài bản vẽ; trong sơ đồ và chỉ đường thì không ra ngoài khung, không chui dưới thanh tiêu đề và nút phóng to
   const diemAnh = (x, y) => map.containerPointToLayerPoint([x, y]), { x: rong, y: cao } = map.getSize();
-  const bien = soDo || tuyen ? L.bounds([diemAnh(6, $('thanh-bd').offsetHeight + 12), diemAnh(rong - 6, cao - map.attributionControl.getContainer().offsetHeight - 4)])
+  const bien = soDo || tuyen ? L.bounds([diemAnh(6, $('thanh-bd').offsetHeight + 12), diemAnh(rong - 6, cao - 24)])
     : L.bounds([map.latLngToLayerPoint(khungTruong.getNorthWest()).subtract([4, 8]), map.latLngToLayerPoint(khungTruong.getSouthEast()).add([25, 8])]);
   if (soDo || tuyen) { const a = diemAnh(rong - 60, cao - 100); vat.push([a.x, a.y, a.x + 60, a.y + 100, null]); }
   if (tuyen) { // tên nơi đến không che đoạn nét đứt vào tòa nhà
@@ -229,12 +210,12 @@ function xepCho() {
     const t = v.el.querySelector('.ten');
     if (!t) return;
     t.hidden = false;
-    const w = t.offsetWidth, h = t.offsetHeight, { x, y } = v, r = v.r + (v.g.dungYen ? 2 : 3);
+    const w = t.offsetWidth, h = t.offsetHeight, { x, y } = v, r = v.r + (v.g.dungYen ? 0 : 3);
     const cho = v.r ? [[x - w / 2, y + r], [x - w / 2, y - r - h], [x + r, y - h / 2], [x - r - w, y - h / 2],
       ...[.2, .8, 0, 1].flatMap(k => [[x - w * k, y + r], [x - w * k, y - r - h]]),
       ...[-1, 1].flatMap(k => [[x + r, y - h / 2 + k * h * .6], [x - r - w, y - h / 2 + k * h * .6]]),
       ...(v.g.muc === 1 || v.g.batBuoc ? [[x - w / 2, y + r + 8], [x - w / 2, y - r - h - 8]] : [])] : [[x - w / 2, y - h / 2]];
-    const tot = chon(soDo || tuyen ? cho : cho.map(([a, b]) => [Math.max(bien.min.x, Math.min(a, bien.max.x - w)), b]), w, h);
+    const tot = chon(soDo || tuyen ? cho : cho.map(([a, b]) => [Math.max(bien.min.x, Math.min(a, bien.max.x - w)), b]), w, h, v.g.dungYen ? v : undefined);
     t.hidden = tot.s > 0 && !v.g.batBuoc && !tuyen;
     if (t.hidden) return;
     t.style.left = tot.h[0] - x + v.r + 'px'; t.style.top = tot.h[1] - y + v.r + 'px';
@@ -250,27 +231,18 @@ function xepCho() {
   // Thứ tự giành chỗ: nhãn cổng, tên trạm trong sơ đồ, nơi có trạm mẫu, hình thu nhỏ, nơi còn lại, nơi chỉ hiện khi phóng to
   const bac = v => v.g.dungYen ? 0 : v.g.batBuoc ? 1 : v.nho ? 2 : v.g.muc === 2 ? 4 : 3;
   o.sort((a, b) => bac(a) - bac(b));
-  const datHinh = v => {
-    let ket = 0; // phần hình nhỏ phải đè lên thứ khác vì hết chỗ
+  o.filter(v => bac(v) < 3).forEach(datTen);
+  for (const v of o) {
     for (const em of v.el.querySelectorAll('em')) {
       em.hidden = tat.has(em.dataset.nhom);
       if (em.hidden) continue;
       const w = xa ? 16 : 20, k = v.r + w * .4;
-      // Góc quanh biểu tượng, ưu tiên hai góc trên rồi hai góc dưới, hết chỗ thì ra xa hơn 5px
-      const { h, s } = chon([0, 5].flatMap(xa => [-45, -135, 45, 135, 0, 180, -90, -20, -160, -70, -110, 20, 160, 70, 110, 90].map(g => g * Math.PI / 180)
-        .map(g => [v.x + (k + xa) * Math.cos(g) - w / 2, v.y + (k + xa) * Math.sin(g) - w / 2])), w, w, v);
+      // Góc quanh biểu tượng, ưu tiên hai góc trên rồi hai góc dưới
+      const { h } = chon([-45, -135, 45, 135, 0, 180, -90, -20, -160, -70, -110, 20, 160, 70, 110, 90].map(g => g * Math.PI / 180)
+        .map(g => [v.x + k * Math.cos(g) - w / 2, v.y + k * Math.sin(g) - w / 2]), w, w, v);
       em.style.left = h[0] - v.x + v.r + 'px'; em.style.top = h[1] - v.y + v.r + 'px'; em.style.width = em.style.height = w + 'px';
       vat.push([...h, null]);
-      ket += s;
     }
-    return ket;
-  };
-  o.filter(v => bac(v) < 2).forEach(datTen);
-  for (const v of o) {
-    const n = vat.length;
-    if (bac(v) === 2) datTen(v);
-    // Tên chiếm mất chỗ của hình nhỏ thì đặt hình trước, tên sau
-    if (datHinh(v) > 0 && bac(v) === 2) { vat.length = n; datHinh(v); datTen(v); }
   }
   o.filter(v => bac(v) >= 3).forEach(datTen);
 }
@@ -294,7 +266,7 @@ function canhSoDo() {
   const n = noiCua(soDo), k = n.coToa ? L.latLngBounds([]) : L.latLng(n.viDo, n.kinhDo).toBounds(120);
   for (const x of V.lop) if (x.u === soDo) k.extend(L.polygon(x.c).getBounds());
   for (const d of tramCua(soDo)) k.extend([d.viDo, d.kinhDo]);
-  canh(k, { paddingTopLeft: [44, $('thanh-bd').offsetHeight + 40], paddingBottomRight: [44, 52], maxZoom: 19.5 });
+  map.fitBounds(k, { paddingTopLeft: [44, $('thanh-bd').offsetHeight + 40], paddingBottomRight: [44, 52], maxZoom: 19.5, animate: false });
 }
 function datThanh(html) {
   $('thanh-bd').innerHTML = html;
@@ -364,7 +336,7 @@ function chiDuong(ma, cong) {
 }
 const ghimToaDo = ma => { const n = noiCua(ma); return [n.viDo, n.kinhDo]; };
 // Lề phải chừa nút phóng to, lề dưới chừa dòng ghi nguồn và nhãn cổng
-const canhTuyen = () => canh(L.latLngBounds([...tuyen.qua, tuyen.dich, ghimToaDo(tuyen.ma)]), { paddingTopLeft: [40, $('thanh-bd').offsetHeight + 46], paddingBottomRight: [70, Math.max(56, map.attributionControl.getContainer().offsetHeight + 40)], maxZoom: 18.5 });
+const canhTuyen = () => map.fitBounds(L.latLngBounds([...tuyen.qua, tuyen.dich, ghimToaDo(tuyen.ma)]), { paddingTopLeft: [40, $('thanh-bd').offsetHeight + 46], paddingBottomRight: [70, 56], maxZoom: 18.5, animate: false });
 
 async function moBanDo() {
   $('loc').innerHTML = NHOM.map(n => `<button type="button" aria-pressed="true" data-nhom="${n.ma}">${bieuTuong(n.ma)}${n.ten}</button>`).join('');
@@ -418,20 +390,6 @@ $('danh-sach').onclick = e => {
 /* Kho kiến thức */
 const CHUA_XONG = 'Nội dung đang được cập nhật';
 let khoKienThuc;
-// Hình minh họa của từng thẻ, mã thẻ lấy từ kien-thuc.json. Thẻ không có hình riêng thì dùng hình chiếc lá.
-const THUNG = (than, nap, vat) => `${vat}<path d="M24 52H96L90 112A6 6 0 0 1 84 117H36A6 6 0 0 1 30 112Z" fill="${than}"/><path d="M60 52H96L90 112A6 6 0 0 1 84 117H60Z" fill="#0002"/><rect x="18" y="42" width="84" height="13" rx="4" fill="${nap}"/>`;
-const HINH_THE = {
-  'rac-huu-co': THUNG('#2f9e58', '#17663a', '<path d="M44 44C38 26 44 12 56 6C52 18 54 32 62 44Z" fill="#ffc933"/><path d="M56 6C62 14 64 30 62 44H52C50 30 52 16 56 6Z" fill="#fff0b3"/><path d="M62 44C64 30 74 20 86 20C80 28 76 36 74 44Z" fill="#ffc933"/><path d="M53 3l6 1-2 6-5-1Z" fill="#7a4a12"/>') + '<path d="M50 96C48 78 58 70 74 70C74 88 66 97 54 95M50 102C53 92 59 86 66 80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
-  'rac-tai-che': THUNG('#2f86c9', '#1b5f96', '<path d="M50 6h14v8l6 9v22H44V23l6-9Z" fill="#c9ecf7"/><rect x="49" y="2" width="16" height="7" rx="2" fill="#f26b3a"/><path d="M44 28h26v9H44Z" fill="#fff"/><rect x="74" y="20" width="16" height="26" rx="3" fill="#e4e9ea"/><path d="M74 27h16v7H74Z" fill="#f26b3a"/>') + '<path d="M46 84a15 15 0 0 1 26-9M74 84a15 15 0 0 1-26 9M73 66v10H63M47 102V92h10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
-  'rac-nguy-hai': THUNG('#d6452f', '#9c2a1a', '<rect x="38" y="14" width="18" height="32" rx="3" fill="#10352a"/><rect x="43" y="9" width="8" height="6" fill="#a9b7b0"/><path d="M38 14h18v10H38Z" fill="#ffc933"/><path d="M76 8a12 12 0 0 1 6 22v14H70V30A12 12 0 0 1 76 8Z" fill="#fff3cf"/><path d="M70 34h12M70 39h12" stroke="#a9b7b0" stroke-width="3"/>') + '<path d="M60 70L76 98H44Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M60 80v8M60 93v.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
-  'mang-binh-hop': '<path d="M28 34h24v10c10 6 12 12 12 20v44a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8V64c0-8 2-14 12-20Z" fill="#2f86c9"/><path d="M40 34h12v10c10 6 12 12 12 20v44a8 8 0 0 1-8 8H40Z" fill="#0002"/><rect x="24" y="18" width="32" height="18" rx="4" fill="#10352a"/><path d="M31 18v-6h18v6" fill="none" stroke="#10352a" stroke-width="5"/><path d="M30 92c-2-16 6-23 21-23 0 16-7 24-18 22" fill="#c8ec5a"/><rect x="56" y="78" width="58" height="38" rx="7" fill="#f26b3a"/><path d="M52 74a6 6 0 0 1 6-6h54a6 6 0 0 1 6 6v8H52Z" fill="#fff3cf"/><rect x="78" y="78" width="14" height="10" rx="2" fill="#10352a"/>',
-  'the-le-diem-xanh': '<g transform="rotate(-7 60 62)"><rect x="8" y="26" width="104" height="72" rx="8" fill="#10352a"/><g fill="none" stroke="#ffffff66" stroke-width="2" stroke-dasharray="3 3"><circle cx="78" cy="78" r="9"/><circle cx="99" cy="78" r="9"/></g><g fill="#ffc933"><circle cx="24" cy="54" r="9"/><circle cx="45" cy="54" r="9"/><circle cx="66" cy="54" r="9"/><circle cx="87" cy="54" r="9"/><circle cx="24" cy="78" r="9"/><circle cx="51" cy="78" r="9"/></g><path d="M16 36h40" stroke="#c8ec5a" stroke-width="5" stroke-linecap="round"/></g>',
-  'di-cho-khong-tui-ni-long': '<path d="M38 52V34a22 22 0 0 1 44 0v18" fill="none" stroke="#9a6a2c" stroke-width="6"/><path d="M34 48C28 32 34 22 46 16C48 30 46 40 44 50ZM70 50C70 30 78 18 92 14C92 30 88 42 82 50Z" fill="#2f9e58"/><path d="M20 48H100L94 112A5 5 0 0 1 89 117H31A5 5 0 0 1 26 112Z" fill="#fff3cf"/><path d="M60 48H100L94 112A5 5 0 0 1 89 117H60Z" fill="#10352a14"/><path d="M50 94c-2-17 8-24 23-24 0 17-8 26-19 23" fill="#f26b3a"/>',
-  'van-de-moi-truong': '<circle cx="60" cy="62" r="46" fill="#2f86c9"/><path d="M26 40c12-14 26-16 36-12 2 10-8 12-6 20s-10 8-14 16c-8 2-16-6-20-10ZM66 62c12-8 26-4 36 2-2 18-12 30-26 36-2-10-12-14-10-24Z" fill="#7fbf4d"/><path d="M60 16a46 46 0 0 1 0 92Z" fill="#0001"/>',
-  'giai-phap': '<path d="M34 78H86L80 112A5 5 0 0 1 75 116H45A5 5 0 0 1 40 112Z" fill="#c9632f"/><rect x="30" y="70" width="60" height="12" rx="3" fill="#e2874f"/><path d="M60 72V40" stroke="#17663a" stroke-width="6" stroke-linecap="round"/><path d="M60 46C38 46 28 32 28 14C50 14 62 26 60 46Z" fill="#2f9e58"/><path d="M60 56C60 38 72 28 94 30C94 48 80 58 60 56Z" fill="#7fbf4d"/>'
-};
-const hinhThe = ma => `<svg class="hinh-the" viewBox="0 0 120 120" aria-hidden="true">${HINH_THE[ma] ?? HINH_THE['giai-phap']}</svg>`;
-
 async function veKienThuc(maThe) {
   const o = $('kien-thuc');
   try { khoKienThuc ??= await docJson('du-lieu/kien-thuc.json'); }
@@ -442,17 +400,15 @@ async function veKienThuc(maThe) {
   }
   const the = maThe && khoKienThuc.flatMap(m => m.the).find(t => t.ma === maThe);
   if (the) {
-    o.innerHTML = `<div class="bai"><p class="ve-kho"><a href="?muc=kien-thuc">Tất cả chuyên mục</a></p><h1>${thoat(the.ten)}</h1>${hinhThe(the.ma)}`
+    o.innerHTML = `<div class="bai"><p class="ve-kho"><a href="?muc=kien-thuc">Tất cả chuyên mục</a></p><h1>${thoat(the.ten)}</h1>`
       + (the.noiDung?.map(p => {
         const kieu = p.danhSo ? 'ol' : 'ul';
         return `<section class="doan"><h2>${thoat(p.tieuDe)}</h2><${kieu}>${p.muc.map(m => `<li>${thoat(m)}</li>`).join('')}</${kieu}>`
           + [p.lienKet ?? []].flat().map(l => `<p><a href="${thoat(l.den)}"${/^https:/.test(l.den) ? ' target="_blank" rel="noopener"' : ''}>${thoat(l.chu)}</a></p>`).join('') + '</section>';
       }).join('') ?? `<p class="bao">${CHUA_XONG}</p>`) + '</div>';
   } else {
-    // Chuyên mục chỉ có một thẻ trùng tên thì không ghi tiêu đề hai lần.
-    o.innerHTML = '<h1>Kiến thức môi trường</h1><div class="kho">' + khoKienThuc.map(m => `<div class="chuyen-muc">`
-      + (m.the.length === 1 && m.the[0].ten === m.ten ? '' : `<h2>${thoat(m.ten)}</h2>`) + '<div class="luoi">'
-      + m.the.map(t => `<a class="the${t.noiDung ? '' : ' cho-xong'}" href="?muc=kien-thuc&the=${t.ma}">${hinhThe(t.ma)}<span class="chu"><b>${thoat(t.ten)}</b><span>${thoat(t.noiDung ? t.tomTat : CHUA_XONG)}</span></span></a>`).join('')
+    o.innerHTML = '<h1>Kiến thức môi trường</h1><div class="kho">' + khoKienThuc.map(m => `<div class="chuyen-muc"><h2>${thoat(m.ten)}</h2><div class="luoi">`
+      + m.the.map(t => `<a class="the${t.noiDung ? '' : ' cho-xong'}" href="?muc=kien-thuc&the=${t.ma}"><b>${thoat(t.ten)}</b><span>${thoat(t.noiDung ? t.tomTat : CHUA_XONG)}</span></a>`).join('')
       + '</div></div>').join('') + '</div>';
   }
 }
@@ -464,7 +420,6 @@ function hien() {
   const quan = ts.get('quan')?.trim(), checkin = ts.get('checkin')?.trim(); // hai dạng link in trong mã QR
   let muc = quan || checkin ? 'tich-diem' : ts.get('muc');
   if (!MUC.includes(muc)) muc = 'ban-do';
-  document.body.dataset.muc = muc; // màu nền theo mục, xem css
   for (const m of MUC) $(m).hidden = m !== muc;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.search === `?muc=${muc}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

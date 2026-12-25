@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Sơ đồ tương tác xanh khuôn viên Khu II, Đại học Cần Thơ. Bản demo.">
-<meta name="theme-color" content="#10352a">
+<meta name="theme-color" content="#12492f">
 <title>Chạm Xanh - CTU GreenMap</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path fill='%2317663a' d='M20 2C10 2 4 9.2 4 17.5C4 28 20 39 20 39S36 28 36 17.5C36 9.2 30 2 20 2Z'/><path fill='%23c5e36b' d='M12 24C11 14 18 9.5 28 9.5C28.5 19 23.5 25.5 14.5 24.5Z'/></svg>">
 <link rel="stylesheet" href="thu-vien/leaflet-1.9.4/leaflet.css">
-<link rel="stylesheet" href="css/app.css?v=13">
+<link rel="stylesheet" href="css/app.css?v=14">
 </head>
 <body>
 <p class="dai-demo">Bản demo, có dữ liệu minh họa</p>
 <header><div class="khung">
-<a class="ten-trang" href="?muc=ban-do"><svg class="dau" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2C10 2 4 9.2 4 17.5C4 28 20 39 20 39S36 28 36 17.5C36 9.2 30 2 20 2Z" fill="#c5e36b"/><path d="M12 24C11 14 18 9.5 28 9.5C28.5 19 23.5 25.5 14.5 24.5M12 28C14 22.5 17.5 18.5 22 15.5" fill="#10352a" stroke="#c5e36b" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Chạm Xanh - CTU GreenMap</b><small>Khu II, Đại học Cần Thơ</small></span></a>
+<a class="ten-trang" href="?muc=ban-do"><svg class="dau" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2C10 2 4 9.2 4 17.5C4 28 20 39 20 39S36 28 36 17.5C36 9.2 30 2 20 2Z" fill="#c5e36b"/><path d="M12 24C11 14 18 9.5 28 9.5C28.5 19 23.5 25.5 14.5 24.5M12 28C14 22.5 17.5 18.5 22 15.5" fill="#12492f" stroke="#c5e36b" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Chạm Xanh - CTU GreenMap</b><small>Khu II, Đại học Cần Thơ</small></span></a>
 <nav aria-label="Mục chính">
   <a href="?muc=ban-do"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Bản đồ</a>
   <a href="?muc=tich-diem"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v3L7 9v11a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9l-2-3V3M7 13h10"/></svg>Tích điểm</a>
@@ -29,10 +29,8 @@
       <div>
         <div id="bao-ban-do">
           <div id="khung-ban-do"></div>
-          <svg id="xuong" viewBox="0 0 120 70" aria-hidden="true"><g><path d="M8 40Q60 58 112 36L100 54Q60 66 22 55Z" fill="#8c3f1d"/><path d="M8 40Q60 58 112 36L110 40Q60 61 10 43Z" fill="#c9632f"/><circle cx="46" cy="42" r="7" fill="#ffc933"/><circle cx="57" cy="44" r="7" fill="#f26b3a"/><circle cx="51" cy="35" r="7" fill="#7fbf4d"/><circle cx="68" cy="43" r="6.5" fill="#ffc933"/><path d="M84 41V27" stroke="#10352a" stroke-width="9" stroke-linecap="round"/><circle cx="84" cy="17" r="5" fill="#e9b48c"/><path d="M71 17Q84 2 97 17Z" fill="#fff3cf" stroke="#10352a" stroke-width="1.5" stroke-linejoin="round"/><path d="M88 28L106 60" stroke="#6b3a1c" stroke-width="2.5" stroke-linecap="round"/><path d="M2 60Q14 55 26 60T50 62M66 63Q80 58 94 62T116 58" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g></svg>
           <div id="thanh-bd" hidden></div>
           <p id="chu-giai-bd">Hình nhỏ cạnh tên nơi: trạm minh họa, chưa có thật</p>
-          <p id="trang-tri-bd">Nền nước và chiếc xuồng là hình trang trí</p>
           <p id="goi-y-bd">Phóng to để thấy thêm tên</p>
         </div>
         <p id="loi-nen" class="bao" role="status" hidden>Nền bản đồ chưa tải được. Bạn vẫn dùng được danh sách địa điểm.</p>
@@ -50,10 +48,10 @@
 <noscript>Trang cần JavaScript để hiện bản đồ. Hãy bật JavaScript rồi tải lại.</noscript>
 <script src="thu-vien/leaflet-1.9.4/leaflet.js"></script>
 <script src="thu-vien/supabase-js-2.121.0/supabase.js"></script>
-<script src="js/cau-hinh.js?v=13"></script>
-<script src="js/chung.js?v=13"></script>
-<script src="js/tich-diem.js?v=13"></script>
-<script src="js/thong-ke.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/cau-hinh.js?v=14"></script>
+<script src="js/chung.js?v=14"></script>
+<script src="js/tich-diem.js?v=14"></script>
+<script src="js/thong-ke.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

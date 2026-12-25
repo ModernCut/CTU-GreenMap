@@ -3,18 +3,15 @@ const TichDiem = (() => {
   const o = $('tich-diem');
   const TEN_TT = { CHO: 'Đang chờ quán', XAC_NHAN: 'Đã xác nhận', TU_CHOI: 'Bị từ chối', HET_HAN: 'Hết hạn' };
   const DU_DIEM = 'Đủ điều kiện quy đổi theo quy định được phê duyệt';
-  // Thẻ đóng dấu: mỗi ô là một lượt được xác nhận. Số ô lấy từ cấu hình; không chia đều được thì chỉ còn thanh tiến độ.
-  const DAU = `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="30" cy="30" r="27" stroke-width="3"/><circle cx="30" cy="30" r="22.5" stroke-width="1.2"/></g>
-    <path d="M17 38C15 22 27 15 44 15C45 31 37 42 22 41" fill="currentColor"/><path d="M16 46C20 36 27 29 36 23" fill="none" stroke="#fff8e6" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  function oDau(tong) {
-    const { diem_moi_luot: moi, moc_quy_doi: moc } = d.cauHinh, soO = moc / moi;
-    if (!Number.isInteger(soO) || soO > 12) return '';
-    return `<ol class="o-dau" aria-hidden="true">${Array.from({ length: soO }, (_, i) => `<li${tong >= (i + 1) * moi ? ' class="co"' : ''}>${DAU}<span>${(i + 1) * moi}</span></li>`).join('')}</ol>`;
-  }
+  // Bình nước của thẻ điểm, day là phần đã đầy từ 0 đến 1.
+  const THAN_BINH = 'M22 32H58C60 40 70 43 70 56V112A12 12 0 0 1 58 124H22A12 12 0 0 1 10 112V56C10 43 20 40 22 32Z';
+  const binhNuoc = day => `<svg class="binh" viewBox="0 0 80 130" aria-hidden="true"><clipPath id="than-binh"><path d="${THAN_BINH}"/></clipPath>
+    <path d="${THAN_BINH}" fill="#fff" fill-opacity=".14"/><g clip-path="url(#than-binh)"><path transform="translate(0 ${(92 * (1 - day)).toFixed(1)})" d="M-40 34Q-25 28 -10 34T20 34T50 34T80 34T110 34T140 34V240H-40Z" fill="#5fc3d6"/></g>
+    <path d="${THAN_BINH}" fill="none" stroke="#fff" stroke-width="3.5"/><rect x="18" y="18" width="44" height="14" rx="4" fill="#c5e36b"/><path d="M30 18V10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v8" fill="none" stroke="#c5e36b" stroke-width="4"/>
+    <path d="M28 86C27 73 36 66 51 66C52 80 44 89 32 87M28 93C31 85 36 79 42 75" fill="#c5e36b" stroke="#12492f" stroke-width="2" stroke-linecap="round"/></svg>`;
   let k = null, mo = false, ts = {}, d = null, lanTai = 0;
   let form = '';          // '', 'canh-bao', 'dang-nhap'
   let theoId = null;      // lượt vừa gửi hoặc đang chờ, để báo kết quả
-  let daDong = null;      // lượt đã chạy hiệu ứng đóng dấu, để không chạy lại
   let daCheckIn = null, matMang = false, dungNghe = null, htmlCu = '';
 
   const trangThai = l => (l.trang_thai === 'CHO' && !conHan(l) ? 'HET_HAN' : l.trang_thai);
@@ -73,11 +70,9 @@ const TichDiem = (() => {
       <p>Tài khoản ${thoat(d.hoSo?.ten_hien_thi ?? 'hiện tại')} là tài khoản tạm trên trình duyệt này. Đăng nhập tài khoản demo rồi thì điểm của tài khoản tạm sẽ không lấy lại được.</p>
       <button type="button" class="nut chinh" data-nut="huy">Hủy, giữ tài khoản này</button>
       <button type="button" class="nut" data-nut="dong-y">Vẫn đăng nhập tài khoản demo</button></div>`;
-    // Mở từ QR quán thì tên quán và nút Bắt đầu đứng trước thẻ mẫu. Check-in không cộng điểm nên không có thẻ.
-    const theMau = ts.checkin ? '' : `<div class="the-mau"><div class="diem-the xem-truoc"><h2>Thẻ đóng dấu xanh</h2>${oDau(0)}<p>Mang bình hoặc hộp, quán xác nhận, bạn được một dấu ${d.cauHinh.diem_moi_luot} điểm.</p></div>${LUU_Y}</div>`;
-    if (!d.phien) return `<div class="khoi moi">${ts.quan ? '' : theMau}<div><p>Bấm "Bắt đầu" để có một tài khoản tạm trên trình duyệt này. Không cần họ tên, email hay mã số sinh viên.</p>
+    if (!d.phien) return `<div class="khoi"><p>Bấm "Bắt đầu" để có một tài khoản tạm trên trình duyệt này. Không cần họ tên, email hay mã số sinh viên.</p>
       ${ts.checkin ? '' : baoDemo()}<form data-viec="bat-dau"><button class="nut chinh">Bắt đầu</button></form>
-      <button type="button" class="nut-chu" data-nut="dang-nhap">Đăng nhập tài khoản demo</button></div>${ts.quan ? theMau : ''}</div>`;
+      <button type="button" class="nut-chu" data-nut="dang-nhap">Đăng nhập tài khoản demo</button></div>`;
     if (['nhan-vien', 'quan-tri'].includes(d.vaiTro?.vai_tro)) return `<div class="khoi"><p>Đây là tài khoản nhân viên hoặc quản trị, không tích điểm và không check-in.</p>
       <p><a href="nhan-vien.html">Mở trang nhân viên</a></p><form data-viec="dang-xuat"><button class="nut">Đăng xuất</button></form></div>`;
     if (!d.hoSo) return `<form data-viec="tao-ho-so" class="khoi bieu-mau"><h2>Chọn đơn vị của bạn</h2>
@@ -123,13 +118,11 @@ const TichDiem = (() => {
   }
 
   function diemSo() {
-    const tong = d.luot.reduce((a, l) => a + l.so_diem, 0), moc = d.cauHinh.moc_quy_doi, l = theoId && d.luot.find(x => x.id === theoId);
-    const moiDong = l && trangThai(l) === 'XAC_NHAN' && daDong !== l.id;
-    if (moiDong) daDong = l.id;
-    return `<div class="khoi diem-the${moiDong ? ' vua-dong' : ''}"><p class="chu-the">${thoat(d.hoSo.ten_hien_thi)}, ${thoat(d.donVi.find(x => x.ma === d.hoSo.don_vi)?.ten)}</p>
+    const tong = d.luot.reduce((a, l) => a + l.so_diem, 0), moc = d.cauHinh.moc_quy_doi;
+    return `<div class="khoi diem-the">${binhNuoc(Math.min(tong / moc, 1))}<div><p class="nho">${thoat(d.hoSo.ten_hien_thi)}, ${thoat(d.donVi.find(x => x.ma === d.hoSo.don_vi)?.ten)}</p>
       <h2>Điểm của bạn</h2><p class="so-lon" id="tong-diem">${tong} <small>/ ${moc} điểm</small></p>
-      ${oDau(tong)}<progress max="${moc}" value="${Math.min(tong, moc)}" aria-label="Tiến độ đến ${moc} điểm"></progress>
-      ${tong >= moc ? `<p class="du-diem">${DU_DIEM}</p>` : `<p>Còn ${moc - tong} điểm nữa là đến mốc ${moc}.</p>`}</div>`;
+      <progress max="${moc}" value="${Math.min(tong, moc)}" aria-label="Tiến độ đến ${moc} điểm"></progress>
+      ${tong >= moc ? `<p class="du-diem">${DU_DIEM}</p>` : `<p>Còn ${moc - tong} điểm nữa là đến mốc ${moc}.</p>`}</div></div>`;
   }
 
   function lichSu() {
@@ -164,8 +157,7 @@ const TichDiem = (() => {
         if (vao && q) h += `<p>Quán: <b>${thoat(q.ten)}</b></p>`;
         const l = d.luot.find(x => x.id === theoId), tt = l && trangThai(l);
         // Mã quán sai thì báo ngay, chưa mời tạo tài khoản.
-        const dau = ts.quan && !q ? guiYeuCau() : vao;
-        if (vao) h += dau + (dau.includes(LUU_Y) ? '' : LUU_Y) + luat(); // thẻ mẫu đã kèm câu này
+        if (vao) h += (ts.quan && !q ? guiYeuCau() : vao) + LUU_Y + luat();
         else h += `<div class="hai-ben"><div><div role="status">${ketQua()}</div>${tt === 'CHO' || tt === 'XAC_NHAN' ? '' : guiYeuCau(tt === 'HET_HAN')}</div>
           <div class="phu">${diemSo()}${LUU_Y}</div><div class="duoi">${lichSu()}${luat()}${doiTaiKhoan()}</div></div>`;
       }

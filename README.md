@@ -17,7 +17,7 @@ Trang tĩnh, không có bước build. Thư viện chép sẵn trong `thu-vien`:
 - Tự kiểm tra: phần A là trang `kiem-tra.html`, phần B là `sql/04-kiem-tra-phan-b.sql`.
 - Sửa file trong `js` hoặc `css` thì tăng số `?v=` trong mọi file html, cùng một số, để điện thoại không dùng bản cũ.
 
-Phông chữ Be Vietnam Pro 5.3.1 (gói `@fontsource/be-vietnam-pro`), giấy phép SIL OFL 1.1, xem `phong-chu/LICENSE`. Tựa và số lớn dùng Phudu, cùng loại giấy phép, xem `phong-chu/LICENSE-Phudu`. Cả hai nằm trong kho, không gọi Google Fonts. Tranh và logo trong trang là hình tự vẽ.
+Phông chữ Be Vietnam Pro 5.3.1 (gói `@fontsource/be-vietnam-pro`), giấy phép SIL OFL 1.1, xem `phong-chu/LICENSE`. Tranh và logo trong trang là hình tự vẽ.
 
 Không đưa khóa secret, khóa service_role, mật khẩu hay email vào kho này.
 
