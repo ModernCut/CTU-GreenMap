@@ -5,3 +5,4 @@ Giấy phép: Open Database License (ODbL) 1.0, https://opendatacommons.org/lice
 Áp dụng cho: du-lieu/ban-do.json và tọa độ các nơi trong noi-tren-ban-do.csv. Ai dùng lại phần này phải ghi nguồn và giữ giấy phép ODbL.
 Đã thay đổi: cắt theo ranh Khu II, bỏ thuộc tính không cần, thêm cây trang trí, tên đơn vị, vị trí bằng lời.
 Không lấy tọa độ hay hình từ Google Maps. Trạm nước, trạm thu gom là vị trí giả định của nhóm, không thuộc OpenStreetMap.
+Ba cổng: tọa độ lấy từ ba điểm barrier=gate của OpenStreetMap (nút 1773251003, 5205913438, 5248706765), truy vấn ngày 24/12/2026. Bỏ đoạn đường nằm ngoài ranh, trước Cổng A và Cổng C.
